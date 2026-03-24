@@ -1,0 +1,3164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diamond Divas | Official Team Portal · Spring 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous"></script>
+<style>
+:root{
+--pink:#FF2D78;--gold:#F5C842;--deep:#0D0118;--card:#200640;
+--border:#3A0F6A;--lavender:#C084FC;--lav-dim:#7C3AED;
+--muted:#8B6FA8;--white:#FAF7FF;--green:#34D399;--red:#F87171;--nav-h:64px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--deep);color:var(--white);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:0.4;}
+/* ── LOADING SCREEN ── */
+#loadingScreen{position:fixed;inset:0;background:var(--deep);z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;}
+#loadingScreen.hidden{display:none;}
+.load-gem{width:80px;height:80px;background:linear-gradient(135deg,var(--pink),var(--lavender));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;animation:pulse 1.5s ease-in-out infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.1);opacity:0.8;}}
+.load-text{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--muted);}
+.load-bar{width:200px;height:3px;background:rgba(255,255,255,0.1);border-radius:100px;overflow:hidden;}
+.load-bar-fill{height:100%;background:linear-gradient(90deg,var(--pink),var(--lavender));border-radius:100px;animation:loadfill 2s ease-in-out infinite;}
+@keyframes loadfill{0%{width:0%;}100%{width:100%;}}
+/* ── LOGIN ── */
+#loginScreen{position:fixed;inset:0;background:var(--deep);z-index:9999;display:flex;align-items:center;justify-content:center;padding:1rem;}
+#loginScreen.hidden{display:none;}
+.login-box{background:var(--card);border:1.5px solid var(--border);border-radius:24px;padding:2.5rem;width:100%;max-width:420px;text-align:center;box-shadow:0 0 80px rgba(255,45,120,0.15);}
+.login-logo{width:90px;height:90px;margin:0 auto 1.2rem;background:linear-gradient(135deg,var(--pink),var(--lavender));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.5rem;}
+.login-logo img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:none;}
+.login-logo img.loaded{display:block;}
+.login-title{font-family:'Playfair Display',serif;font-size:1.5rem;margin-bottom:.25rem;}
+.login-sub{font-size:.8rem;color:var(--muted);margin-bottom:2rem;letter-spacing:.08em;text-transform:uppercase;}
+.login-tabs{display:flex;gap:.5rem;margin-bottom:1.5rem;background:rgba(255,255,255,.05);border-radius:10px;padding:4px;}
+.ltab{flex:1;padding:.5rem;border-radius:7px;border:none;background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:600;font-size:.85rem;cursor:pointer;transition:all .2s;}
+.ltab.active{background:var(--pink);color:white;}
+.field{display:flex;flex-direction:column;gap:.4rem;margin-bottom:1rem;text-align:left;}
+.field label{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+.field input,.field select{background:rgba(255,255,255,.06);border:1.5px solid var(--border);color:var(--white);padding:.7rem 1rem;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.95rem;outline:none;transition:border-color .2s;width:100%;}
+.field input:focus{border-color:var(--pink);}
+.field select option{background:var(--card);}
+.btn-primary{width:100%;background:linear-gradient(135deg,var(--pink),var(--lav-dim));color:white;border:none;padding:.85rem;border-radius:12px;font-family:'DM Sans',sans-serif;font-weight:700;font-size:1rem;cursor:pointer;transition:opacity .2s,transform .1s;margin-top:.5rem;}
+.btn-primary:hover{opacity:.9;transform:translateY(-1px);}
+.login-error{color:var(--red);font-size:.82rem;margin-top:.5rem;display:none;}
+.guest-link{font-size:.8rem;color:var(--muted);margin-top:1rem;cursor:pointer;text-decoration:underline;}
+.guest-link:hover{color:var(--lavender);}
+/* ── NAV ── */
+nav{position:sticky;top:0;z-index:500;background:rgba(13,1,24,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);height:var(--nav-h);display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;gap:1rem;}
+.nav-logo{display:flex;align-items:center;gap:.7rem;cursor:pointer;}
+.nav-gem{width:36px;height:36px;background:linear-gradient(135deg,var(--pink),var(--lavender));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;overflow:hidden;}
+.nav-gem img{width:100%;height:100%;object-fit:cover;display:none;}
+.nav-gem img.loaded{display:block;}
+.nav-brand{font-family:'Playfair Display',serif;font-size:1.1rem;}
+.nav-links{display:flex;gap:.25rem;flex-wrap:wrap;}
+.nav-link{padding:.4rem .8rem;border-radius:8px;font-size:.8rem;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s;border:none;background:transparent;white-space:nowrap;}
+.nav-link:hover,.nav-link.active{color:var(--white);background:rgba(255,45,120,.15);}
+.nav-link.active{color:var(--pink);}
+.nav-right{display:flex;align-items:center;gap:.75rem;}
+.user-pill{display:flex;align-items:center;gap:.5rem;background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:100px;padding:.35rem .75rem;font-size:.8rem;font-weight:600;cursor:pointer;}
+.user-dot{width:8px;height:8px;border-radius:50%;background:var(--green);}
+/* ── PAGES ── */
+.page{display:none;min-height:calc(100vh - var(--nav-h));}
+.page.active{display:block;}
+.container{max-width:1140px;margin:0 auto;padding:2rem 1.5rem;}
+/* ── HERO ── */
+.hero{position:relative;overflow:hidden;padding:4rem 1.5rem 3rem;text-align:center;border-bottom:1px solid var(--border);}
+.hero-glow{position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:700px;height:400px;background:radial-gradient(ellipse,rgba(255,45,120,.25) 0%,transparent 65%);pointer-events:none;}
+.hero-glow2{position:absolute;bottom:-60px;right:-100px;width:400px;height:300px;background:radial-gradient(ellipse,rgba(192,132,252,.15) 0%,transparent 65%);pointer-events:none;}
+.team-logo-circle{width:220px;height:220px;background:linear-gradient(135deg,var(--pink) 0%,var(--lavender) 60%,var(--gold) 100%);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;border:3px solid rgba(255,255,255,.15);box-shadow:0 0 50px rgba(255,45,120,.45),0 0 100px rgba(255,45,120,.18);position:relative;}
+.team-logo-circle img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:none;position:absolute;inset:0;}
+.team-logo-circle img.loaded{display:block;}
+.logo-initials{font-family:'Bebas Neue',sans-serif;font-size:4rem;letter-spacing:.05em;color:white;text-shadow:0 2px 8px rgba(0,0,0,.5);}
+.hero-eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--lavender);margin-bottom:.5rem;}
+.hero-title{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,6vw,4rem);line-height:1.1;margin-bottom:.5rem;}
+.hero-title span{font-style:italic;background:linear-gradient(135deg,var(--pink),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-motto{font-size:1rem;color:var(--muted);font-style:italic;margin-bottom:1.5rem;}
+.hero-chips{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;}
+.chip{background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:100px;padding:.35rem 1rem;font-size:.78rem;font-weight:600;color:var(--muted);}
+.chip strong{color:var(--white);}
+/* ── SECTION HEADERS ── */
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;gap:1rem;flex-wrap:wrap;}
+.sec-title{font-family:'Playfair Display',serif;font-size:1.6rem;}
+.sec-title span{color:var(--pink);}
+/* ── CARDS ── */
+.card{background:var(--card);border:1.5px solid var(--border);border-radius:16px;overflow:hidden;}
+/* ── STAT CHIPS ── */
+.stat-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1rem;margin-bottom:2rem;}
+.stat-chip{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:1.2rem;text-align:center;transition:border-color .2s;}
+.stat-chip:hover{border-color:var(--lavender);}
+.sc-val{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;color:var(--gold);line-height:1;}
+.sc-lbl{font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:3px;}
+/* ── TABLE ── */
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:.88rem;}
+thead tr{background:rgba(255,45,120,.07);}
+th{padding:.65rem .9rem;text-align:center;font-size:.67rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--lavender);border-bottom:1.5px solid var(--border);cursor:pointer;white-space:nowrap;user-select:none;}
+th:first-child{text-align:left;}
+th:hover{color:var(--pink);}
+th.sorted{color:var(--gold);}
+tbody tr{border-bottom:1px solid rgba(58,15,106,.5);transition:background .15s;cursor:pointer;}
+tbody tr:hover{background:rgba(192,132,252,.07);}
+tbody tr.me-row{background:rgba(255,45,120,.06);}
+tbody tr:last-child{border-bottom:none;}
+td{padding:.7rem .9rem;text-align:center;}
+td:first-child{text-align:left;}
+.jnum{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;background:linear-gradient(135deg,var(--pink),var(--lav-dim));border-radius:7px;font-family:'Bebas Neue',sans-serif;font-size:.95rem;color:white;flex-shrink:0;}
+.pname{font-weight:700;}
+.pname.me{color:var(--gold);}
+.pos-badge{display:inline-block;background:rgba(192,132,252,.15);border:1px solid rgba(192,132,252,.3);border-radius:5px;padding:1px 6px;font-size:.68rem;font-weight:700;color:var(--lavender);margin-left:4px;}
+.avg-cell{font-weight:800;color:var(--lavender);}
+.zero{color:var(--muted);}
+/* ── TABS ── */
+.tbl-tabs{display:flex;gap:.5rem;flex-wrap:wrap;}
+.ttab{padding:.35rem .85rem;border-radius:8px;font-size:.77rem;font-weight:700;cursor:pointer;border:1.5px solid var(--border);color:var(--muted);background:transparent;transition:all .2s;font-family:'DM Sans',sans-serif;}
+.ttab.active{background:var(--pink);border-color:var(--pink);color:white;}
+/* ── BUTTONS ── */
+.btn-sm{padding:.4rem 1rem;border-radius:8px;font-family:'DM Sans',sans-serif;font-weight:700;font-size:.8rem;cursor:pointer;border:1.5px solid var(--border);background:transparent;color:var(--lavender);transition:all .2s;}
+.btn-sm:hover{border-color:var(--lavender);background:rgba(192,132,252,.1);}
+.btn-sm.pink{background:var(--pink);border-color:var(--pink);color:white;}
+.btn-sm.pink:hover{background:#e01f65;}
+.btn-sm.gold{background:var(--gold);border-color:var(--gold);color:var(--deep);}
+.btn-sm.green{background:rgba(52,211,153,.15);border-color:rgba(52,211,153,.4);color:var(--green);}
+/* ── PLAYER PANEL ── */
+#playerPanel{display:none;margin-bottom:2rem;}
+#playerPanel.open{display:block;}
+.pp-header{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap;}
+.pp-jersey{width:64px;height:64px;background:linear-gradient(135deg,var(--pink),var(--lavender));border-radius:14px;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:white;flex-shrink:0;}
+.pp-name{font-family:'Playfair Display',serif;font-size:1.8rem;}
+.pp-sub{font-size:.8rem;color:var(--muted);font-weight:600;}
+.pp-close{margin-left:auto;background:transparent;border:1.5px solid var(--border);color:var(--muted);width:36px;height:36px;border-radius:9px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.pp-close:hover{border-color:var(--pink);color:var(--pink);}
+.pp-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:.75rem;margin-bottom:1.5rem;}
+.pps{background:rgba(13,1,24,.6);border:1px solid var(--border);border-radius:10px;padding:.75rem;text-align:center;}
+.pps-val{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--gold);line-height:1;}
+.pps-lbl{font-size:.63rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:2px;}
+.gl-title{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:.05em;color:var(--lavender);margin-bottom:.75rem;}
+/* ── SCHEDULE ── */
+.schedule-grid{display:flex;flex-direction:column;gap:.75rem;}
+.game-row{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:1rem 1.25rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;transition:border-color .2s;}
+.game-row:hover{border-color:var(--lavender);}
+.game-date{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;color:var(--lavender);min-width:80px;line-height:1.1;}
+.game-date small{display:block;font-family:'DM Sans',sans-serif;font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+.game-vs{flex:1;min-width:150px;}
+.game-opp{font-weight:700;font-size:1rem;}
+.game-loc{font-size:.78rem;color:var(--muted);}
+.game-score{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;min-width:70px;text-align:center;}
+.game-score.win{color:var(--green);}
+.game-score.loss{color:var(--red);}
+.game-score.upcoming{color:var(--muted);font-size:1rem;}
+.result-badge{padding:.25rem .7rem;border-radius:100px;font-size:.72rem;font-weight:800;letter-spacing:.05em;}
+.rb-w{background:rgba(52,211,153,.15);color:var(--green);border:1px solid rgba(52,211,153,.3);}
+.rb-l{background:rgba(248,113,113,.15);color:var(--red);border:1px solid rgba(248,113,113,.3);}
+.rb-u{background:rgba(139,111,168,.15);color:var(--muted);border:1px solid var(--border);}
+/* ── SPOTLIGHT ── */
+.spotlight-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1.25rem;}
+.spotlight-card{background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:1.5rem 1rem;text-align:center;cursor:pointer;transition:all .2s;}
+.spotlight-card:hover{border-color:var(--lavender);transform:translateY(-2px);}
+.spotlight-card.me-card{border-color:var(--gold);background:rgba(245,200,66,.05);}
+.sp-avatar{width:64px;height:64px;background:linear-gradient(135deg,var(--pink),var(--lavender));border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:white;margin:0 auto .75rem;}
+.sp-name{font-weight:700;font-size:.95rem;margin-bottom:2px;}
+.sp-num{font-size:.75rem;color:var(--muted);}
+.sp-stats-row{display:flex;justify-content:center;gap:1rem;margin-top:.75rem;}
+.sp-stat-val{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:var(--gold);}
+.sp-stat-lbl{font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);}
+/* ── COACHES ── */
+.coaches-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.25rem;}
+.coach-card{background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:1.5rem;display:flex;gap:1rem;align-items:flex-start;}
+.coach-avatar{width:56px;height:56px;background:linear-gradient(135deg,var(--lav-dim),var(--pink));border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:1.5rem;color:white;flex-shrink:0;}
+.coach-name{font-weight:700;font-size:1rem;margin-bottom:2px;}
+.coach-role{font-size:.75rem;color:var(--lavender);font-weight:600;margin-bottom:.5rem;}
+.coach-bio{font-size:.82rem;color:var(--muted);line-height:1.5;}
+.admin-pill{display:inline-flex;align-items:center;gap:4px;background:rgba(245,200,66,.15);border:1px solid rgba(245,200,66,.3);border-radius:100px;padding:2px 8px;font-size:.65rem;font-weight:800;color:var(--gold);margin-bottom:6px;}
+/* ── SPONSORS ── */
+.sponsors-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.25rem;}
+.sponsor-card{background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:1.5rem;text-align:center;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:.5rem;}
+.sponsor-card:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,0,0,.25);}
+.sponsor-logo{width:100px;height:70px;background:rgba(255,255,255,.06);border-radius:10px;display:flex;align-items:center;justify-content:center;margin:0 auto .5rem;overflow:hidden;border:1px solid var(--border);}
+.sponsor-logo img{width:100%;height:100%;object-fit:contain;border-radius:9px;}
+.sponsor-logo-placeholder{font-size:2rem;color:var(--muted);}
+.sponsor-link{display:inline-flex;align-items:center;gap:.35rem;font-size:.75rem;color:var(--lavender);text-decoration:none;margin-top:.25rem;padding:.25rem .65rem;background:rgba(192,132,252,.1);border-radius:6px;border:1px solid rgba(192,132,252,.2);transition:all .2s;}
+.sponsor-link:hover{background:rgba(192,132,252,.2);color:var(--white);}
+.sl-gold{color:var(--gold);font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;}
+.sl-silver{color:#A0A0B0;font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;}
+.sl-bronze{color:#CD7F32;font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;}
+/* ── PLAYER AVATARS ── */
+.player-avatar-wrap{position:relative;width:72px;height:72px;margin:0 auto .75rem;flex-shrink:0;}
+.player-avatar-img{width:72px;height:72px;border-radius:50%;object-fit:cover;border:2.5px solid var(--pink);box-shadow:0 0 16px rgba(255,45,120,.3);}
+.player-avatar-placeholder{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--lavender));display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:white;border:2.5px solid rgba(255,255,255,.15);}
+.avatar-upload-btn{position:absolute;bottom:0;right:0;width:22px;height:22px;background:var(--gold);border-radius:50%;border:2px solid var(--deep);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.65rem;transition:transform .2s;}
+.avatar-upload-btn:hover{transform:scale(1.15);}
+.coach-avatar-wrap{position:relative;width:56px;height:56px;flex-shrink:0;}
+.coach-avatar-img{width:56px;height:56px;border-radius:12px;object-fit:cover;border:2px solid var(--lavender);}
+.coach-avatar-placeholder{width:56px;height:56px;background:linear-gradient(135deg,var(--lav-dim),var(--pink));border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:1.5rem;color:white;}
+.coach-avatar-upload{position:absolute;bottom:-4px;right:-4px;width:20px;height:20px;background:var(--gold);border-radius:50%;border:2px solid var(--deep);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.6rem;}
+
+/* ── DRAG & DROP REORDER ── */
+.draggable{cursor:grab;transition:opacity .2s,transform .2s;}
+.draggable:active{cursor:grabbing;}
+.draggable.dragging{opacity:.4;transform:scale(.97);}
+.drag-handle{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;color:var(--muted);font-size:1rem;cursor:grab;flex-shrink:0;border-radius:5px;transition:color .2s;}
+.drag-handle:hover{color:var(--lavender);}
+.drop-indicator{height:3px;background:var(--pink);border-radius:100px;margin:2px 0;display:none;}
+.drop-indicator.active{display:block;}
+/* ── INLINE EDIT ── */
+.inline-edit-input{background:rgba(255,255,255,.08);border:1.5px solid var(--pink);color:var(--white);padding:.3rem .6rem;border-radius:7px;font-family:'DM Sans',sans-serif;font-size:.9rem;outline:none;width:100%;}
+.edit-action-row{display:flex;gap:.4rem;margin-top:.5rem;flex-wrap:wrap;}
+.edit-btn{padding:.3rem .75rem;border-radius:6px;font-family:'DM Sans',sans-serif;font-weight:700;font-size:.75rem;cursor:pointer;border:none;transition:all .2s;}
+.edit-btn.save{background:var(--green);color:var(--deep);}
+.edit-btn.cancel{background:rgba(255,255,255,.08);color:var(--muted);}
+.edit-btn.danger{background:rgba(248,113,113,.15);color:var(--red);border:1px solid rgba(248,113,113,.3);}
+/* Admin edit overlay on cards */
+.card-edit-overlay{position:absolute;top:6px;left:6px;display:flex;gap:4px;opacity:0;transition:opacity .2s;z-index:10;}
+.spotlight-card:hover .card-edit-overlay,.coach-card:hover .card-edit-overlay{opacity:1;}
+.edit-icon-btn{width:26px;height:26px;border-radius:6px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.75rem;transition:all .2s;}
+.edit-icon-btn.pencil{background:rgba(245,200,66,.2);color:var(--gold);}
+.edit-icon-btn.pencil:hover{background:var(--gold);color:var(--deep);}
+.edit-icon-btn.trash{background:rgba(248,113,113,.15);color:var(--red);}
+.edit-icon-btn.trash:hover{background:var(--red);color:white;}
+/* ── PHOTOS ── */
+.photos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1rem;}
+.photo-card{background:var(--card);border:1.5px solid var(--border);border-radius:14px;overflow:hidden;aspect-ratio:1;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;transition:all .2s;}
+.photo-card:hover{border-color:var(--lavender);}
+.add-photo-btn{border:2px dashed var(--border);background:transparent;border-radius:14px;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;cursor:pointer;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:600;transition:all .2s;}
+.add-photo-btn:hover{border-color:var(--lavender);color:var(--lavender);}
+/* ── ADMIN SECTION ── */
+.admin-section{background:rgba(245,200,66,.05);border:1.5px solid rgba(245,200,66,.2);border-radius:14px;padding:1.25rem;margin-bottom:1.5rem;}
+.admin-section-title{font-size:.72rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;}
+/* ── SYNC INDICATOR ── */
+.sync-bar{display:flex;align-items:center;gap:.5rem;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.2);border-radius:10px;padding:.5rem 1rem;margin-bottom:1.5rem;font-size:.8rem;color:var(--green);font-weight:600;}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:syncpulse 2s ease-in-out infinite;}
+@keyframes syncpulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+.sync-bar.syncing .sync-dot{background:var(--gold);animation:syncpulse .5s ease-in-out infinite;}
+.sync-bar.syncing{border-color:rgba(245,200,66,.3);background:rgba(245,200,66,.06);color:var(--gold);}
+.sync-bar.error{border-color:rgba(248,113,113,.3);background:rgba(248,113,113,.06);color:var(--red);}
+.sync-bar.error .sync-dot{background:var(--red);animation:none;}
+/* ── MODAL ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(5,0,15,.85);backdrop-filter:blur(6px);z-index:800;align-items:center;justify-content:center;padding:1rem;}
+.overlay.open{display:flex;}
+.modal{background:var(--card);border:1.5px solid var(--border);border-radius:22px;padding:2rem;width:100%;max-width:720px;max-height:92vh;overflow-y:auto;}
+.modal h2{font-family:'Playfair Display',serif;font-size:1.6rem;margin-bottom:1.5rem;color:var(--lavender);}
+.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;}
+.fg{display:flex;flex-direction:column;gap:.35rem;}
+.fg label{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+.fg input,.fg select,.fg textarea{background:rgba(255,255,255,.05);border:1.5px solid var(--border);color:var(--white);padding:.6rem .9rem;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.9rem;outline:none;transition:border-color .2s;width:100%;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--pink);}
+.fg textarea{resize:vertical;min-height:80px;}
+.fg select option{background:var(--card);}
+.modal-actions{display:flex;gap:.75rem;justify-content:flex-end;}
+.stat-entry-tbl{width:100%;border-collapse:collapse;font-size:.82rem;margin-bottom:1.5rem;}
+.stat-entry-tbl th{font-size:.63rem;padding:.5rem .35rem;background:rgba(255,45,120,.1);color:var(--lavender);letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--border);}
+.stat-entry-tbl td{padding:.35rem .25rem;border-bottom:1px solid rgba(58,15,106,.3);}
+.stat-entry-tbl input[type=number]{width:44px;padding:3px 4px;text-align:center;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:6px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:.82rem;}
+.stat-entry-tbl input[type=number]:focus{border-color:var(--pink);outline:none;}
+.stat-entry-tbl select{background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--white);padding:3px 4px;border-radius:6px;font-size:.78rem;font-family:'DM Sans',sans-serif;}
+.stat-entry-tbl select option{background:var(--card);}
+.pcol{text-align:left!important;font-weight:600;white-space:nowrap;padding-right:.5rem!important;}
+/* ── GC IMPORT ── */
+.gc-step-bar{display:flex;gap:0;margin-bottom:1.75rem;border-radius:10px;overflow:hidden;border:1.5px solid var(--border);}
+.gc-step-tab{flex:1;padding:.6rem;text-align:center;font-size:.75rem;font-weight:700;color:var(--muted);transition:all .2s;}
+.gc-step-tab.active{background:rgba(52,211,153,.15);color:var(--green);}
+.gc-step-tab.done{background:rgba(52,211,153,.07);color:rgba(52,211,153,.5);}
+.gc-drop{border:2px dashed var(--border);border-radius:14px;padding:2.5rem;text-align:center;cursor:pointer;transition:all .2s;}
+.gc-drop:hover,.gc-drop.over{border-color:var(--green);}
+/* ── LIVE PAGE ── */
+.live-badge{display:inline-flex;align-items:center;gap:.4rem;background:rgba(248,113,113,.15);border:1.5px solid rgba(248,113,113,.4);border-radius:100px;padding:.3rem .9rem;font-size:.75rem;font-weight:800;color:var(--red);letter-spacing:.05em;text-transform:uppercase;}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--red);animation:livepulse 1s ease-in-out infinite;}
+@keyframes livepulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(.8);}}
+.live-player-card{background:var(--card);border:2px solid var(--red);border-radius:18px;overflow:hidden;box-shadow:0 0 40px rgba(248,113,113,.2);}
+.live-player-header{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:.75rem;}
+.live-player-title{font-family:'Playfair Display',serif;font-size:1.2rem;}
+.live-iframe-wrap{position:relative;width:100%;padding-top:56.25%;background:#000;}
+.live-iframe-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:none;}
+.offline-placeholder{padding:4rem 2rem;text-align:center;}
+.offline-placeholder .off-icon{font-size:3rem;margin-bottom:1rem;}
+.offline-placeholder p{color:var(--muted);font-size:.9rem;line-height:1.6;}
+.replay-card{background:var(--card);border:1.5px solid var(--border);border-radius:16px;overflow:hidden;transition:border-color .2s;}
+.replay-card:hover{border-color:var(--lavender);}
+.replay-thumb{position:relative;width:100%;padding-top:56.25%;background:#000;cursor:pointer;}
+.replay-thumb iframe{position:absolute;inset:0;width:100%;height:100%;border:none;pointer-events:none;}
+.replay-thumb-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.3);transition:background .2s;}
+.replay-card:hover .replay-thumb-overlay{background:rgba(0,0,0,.1);}
+.play-btn{width:56px;height:56px;background:rgba(255,45,120,.9);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;box-shadow:0 4px 20px rgba(255,45,120,.4);}
+.replay-info{padding:1rem 1.25rem;}
+.replay-title{font-weight:700;font-size:.95rem;margin-bottom:.35rem;}
+.replay-meta{font-size:.78rem;color:var(--muted);}
+.replay-game-tag{display:inline-block;background:rgba(192,132,252,.12);border:1px solid rgba(192,132,252,.25);border-radius:6px;padding:2px 8px;font-size:.7rem;font-weight:700;color:var(--lavender);margin-top:.4rem;}
+/* ── TOAST ── */
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--card);border:1.5px solid var(--green);border-radius:12px;padding:.75rem 1.25rem;font-size:.88rem;font-weight:600;color:var(--green);z-index:9000;transform:translateY(20px);opacity:0;transition:all .3s;pointer-events:none;max-width:300px;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.error{border-color:var(--red);color:var(--red);}
+@media(max-width:640px){
+nav{padding:0 1rem;}
+.nav-links{gap:.1rem;}
+.nav-link{padding:.3rem .5rem;font-size:.72rem;}
+.modal-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div id="loadingScreen">
+<div class="load-gem">💎</div>
+<div class="load-text">Loading Diamond Divas Portal…</div>
+<div class="load-bar"><div class="load-bar-fill"></div></div>
+</div>
+<div id="loginScreen" style="display:none;">
+<div class="login-box">
+<div class="login-logo" id="loginLogo"><span id="loginLogoEmoji">💎</span><img id="loginLogoImg" src="" alt=""></div>
+<div class="login-title">Diamond Divas</div>
+<div class="login-sub">Official Team Portal · Spring 2026</div>
+<div class="login-tabs">
+<button class="ltab active" onclick="setLoginTab('parent')">Parent / Player</button>
+<button class="ltab" onclick="setLoginTab('admin')">Coach / Admin</button>
+</div>
+<div id="parentTab">
+<div class="field"><label>Select Your Daughter</label>
+<select id="parentPlayerSelect"><option value="">-- Choose a player --</option></select>
+</div>
+<div class="field"><label>Team Password</label>
+<input type="password" id="parentPassword" placeholder="Ask your coach">
+</div>
+</div>
+<div id="adminTab" style="display:none;">
+<div class="field"><label>Username</label><input type="text" id="adminUser" placeholder="Coach username"></div>
+<div class="field"><label>Password</label><input type="password" id="adminPass" placeholder="Admin password"></div>
+</div>
+<div class="login-error" id="loginError">Incorrect credentials. Try again.</div>
+<button class="btn-primary" onclick="doLogin()">Enter Portal</button>
+<div class="guest-link" onclick="guestLogin()">Continue as Guest (view only)</div>
+</div>
+</div>
+<nav>
+<div class="nav-logo" onclick="showPage('home')">
+<div class="nav-gem" id="navGem"><img id="navLogoImg" src="" alt=""><span id="navGemEmoji">💎</span></div>
+<span class="nav-brand">Diamond Divas</span>
+</div>
+<div class="nav-links">
+<button class="nav-link active" onclick="showPage('home')">Home</button>
+<button class="nav-link" onclick="showPage('stats')">Stats</button>
+<button class="nav-link" onclick="showPage('schedule')">Schedule</button>
+<button class="nav-link" onclick="showPage('standings')">Standings</button>
+<button class="nav-link" onclick="showPage('spotlight')">Roster</button>
+<button class="nav-link" onclick="showPage('coaches')">Coaches</button>
+<button class="nav-link" onclick="showPage('sponsors')">Sponsors</button>
+<button class="nav-link" onclick="showPage('photos')">Photos</button>
+<button class="nav-link" id="liveNavBtn" onclick="showPage('live')" style="color:var(--red);font-weight:800;">🔴 Live</button>
+</div>
+<div class="nav-right">
+<div class="user-pill" id="userPill" onclick="logout()">
+<div class="user-dot"></div>
+<span id="userPillName">Guest</span>
+</div>
+</div>
+</nav>
+<!-- Sub-nav chips bar -->
+<div style="background:rgba(13,1,24,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:.5rem 1.5rem;display:flex;align-items:center;justify-content:center;gap:.75rem;flex-wrap:wrap;">
+<div class="chip"><strong>10U</strong> Recreational</div>
+<div class="chip">Spring <strong>2026</strong></div>
+<div class="chip">Record <strong id="recVal">0–0</strong></div>
+</div>
+<div id="page-home" class="page active">
+<div class="hero">
+<div class="hero-glow"></div><div class="hero-glow2"></div>
+<div class="hero-eyebrow" style="margin-bottom:1.25rem;">Diamond Divas Official Team Portal</div>
+<div class="team-logo-circle" id="heroLogoCircle">
+<img id="heroLogoImg" src="" alt="">
+<span class="logo-initials" id="logoInitials">DD</span>
+</div>
+<div id="logoUploadArea" style="display:none;margin-top:1rem;">
+<label style="font-size:.8rem;color:var(--lavender);cursor:pointer;display:inline-flex;align-items:center;gap:.5rem;background:rgba(192,132,252,.1);border:1px solid var(--border);padding:.5rem 1rem;border-radius:8px;">
+📷 Upload Team Logo
+<input type="file" accept="image/*" style="display:none;" onchange="uploadLogo(event)">
+</label>
+</div>
+<div class="hero-motto" id="heroMotto" style="margin-top:1.5rem;margin-bottom:0;">"Swing hard, shine bright, diva style."</div>
+</div>
+<div class="container">
+<div id="syncStatus" class="sync-bar"><div class="sync-dot"></div><span id="syncText">Live · All members see the same data</span></div>
+<div class="stat-chips" id="homeSummary"></div>
+<div id="adminHomeActions" style="display:none;margin-bottom:2rem;">
+<div class="admin-section">
+<div class="admin-section-title">⚡ Coach / Admin Actions</div>
+<div style="display:flex;gap:.75rem;flex-wrap:wrap;">
+<button class="btn-sm pink" onclick="openGameModal()">＋ Add Game Stats</button>
+<button class="btn-sm green" onclick="openGCImportModal()">⚡ Import from GameChanger</button>
+<button class="btn-sm" style="background:rgba(192,132,252,.15);border-color:rgba(192,132,252,.4);color:var(--lavender);" onclick="openUploadBoxScore(null)">🤖 AI Box Score Scan</button>
+<button class="btn-sm" onclick="openScheduleModal()">📅 Add to Schedule</button>
+<button class="btn-sm" onclick="openMottoModal()">✏️ Edit Motto</button>
+<button class="btn-sm" onclick="openCoachModal()">👤 Add Coach</button>
+<button class="btn-sm" onclick="openSponsorModal()">🏷 Add Sponsor</button>
+<button class="btn-sm gold" onclick="openPasswordModal()">🔑 Passwords</button>
+</div>
+</div>
+</div>
+<div class="sec-head"><h2 class="sec-title">Recent <span>Games</span></h2></div>
+<div id="recentGames" style="display:flex;flex-direction:column;gap:.75rem;margin-bottom:2rem;"></div>
+<div class="sec-head"><h2 class="sec-title">Up <span>Next</span></h2></div>
+<div id="nextGame" style="margin-bottom:2rem;"></div>
+</div>
+</div>
+<div id="page-stats" class="page">
+<div class="container">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;gap:1rem;flex-wrap:wrap;">
+<h2 class="sec-title">Team <span>Stats</span></h2>
+<div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;">
+<button class="btn-sm pink" id="addGameBtn2" onclick="openGameModal()" style="display:none;">＋ Add Game</button>
+<button class="btn-sm green" id="gcImportBtn2" onclick="openGCImportModal()" style="display:none;">⚡ GC Import</button>
+</div>
+</div>
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:.75rem;">
+<div class="tbl-tabs">
+<button class="ttab active" onclick="switchStatView('batting',this)">Batting</button>
+<button class="ttab" onclick="switchStatView('fielding',this)">Fielding</button>
+<button class="ttab" onclick="switchStatView('pitching',this)">Pitching</button>
+</div>
+<div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+<div class="chip" style="font-size:.72rem;"><strong>10U</strong> Recreational</div>
+<div class="chip" style="font-size:.72rem;">Spring <strong>2026</strong></div>
+<div class="chip" style="font-size:.72rem;">Record <strong id="statsRecVal">0–0</strong></div>
+</div>
+</div>
+<div class="stat-chips" id="statsSummary"></div>
+<div id="playerPanel" class="card" style="padding:1.5rem;">
+<div class="pp-header">
+<div class="pp-jersey" id="ppJersey"></div>
+<div><div class="pp-name" id="ppName"></div>
+<div class="pp-sub">#<span id="ppNum"></span> · Diamond Divas · <span id="ppPos"></span></div></div>
+<button class="pp-close" onclick="closePanel()">✕</button>
+</div>
+<div class="pp-stats" id="ppStats"></div>
+<div class="gl-title">Game Log</div>
+<div class="tbl-wrap"><table><thead id="ppLogHead"></thead><tbody id="ppLogBody"></tbody></table></div>
+</div>
+<div class="card">
+<div style="padding:1rem 1.25rem;border-bottom:1.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;">
+<span style="font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:.05em;color:var(--lavender);" id="statViewLabel">Batting Stats</span>
+<span style="font-size:.75rem;color:var(--muted);">Click a row to view full game log</span>
+</div>
+<div class="tbl-wrap"><table><thead id="mainHead"></thead><tbody id="mainBody"></tbody></table></div>
+</div>
+</div>
+</div>
+<div id="page-schedule" class="page">
+<div class="container">
+<div class="sec-head">
+<h2 class="sec-title">Game <span>Schedule</span></h2>
+<button class="btn-sm pink" id="addSchedBtn" style="display:none;" onclick="openScheduleModal()">＋ Add Game</button>
+</div>
+<div class="schedule-grid" id="scheduleList"></div>
+<div id="noSchedule" style="text-align:center;padding:3rem;color:var(--muted);display:none;"><div style="font-size:2rem;margin-bottom:.5rem;">📅</div>No games scheduled yet.</div>
+</div>
+</div>
+<div id="page-standings" class="page">
+<div class="container">
+<div class="sec-head">
+<h2 class="sec-title">League <span>Standings</span></h2>
+<button class="btn-sm pink" id="addStandingsBtn" style="display:none;" onclick="openStandingsModal()">＋ Add Team</button>
+</div>
+<div class="card">
+<div class="tbl-wrap">
+<table><thead><tr>
+<th style="width:40px;">#</th><th style="text-align:left;">Team</th>
+<th>W</th><th>L</th><th>T</th><th>PCT</th><th>RS</th><th>RA</th><th></th>
+</tr></thead><tbody id="standingsBody"></tbody></table>
+</div>
+</div>
+<div id="noStandings" style="text-align:center;padding:3rem;color:var(--muted);"><div style="font-size:2rem;margin-bottom:.5rem;">🏆</div>Add teams to track standings.</div>
+</div>
+</div>
+<div id="page-spotlight" class="page">
+<div class="container">
+<div class="sec-head">
+  <h2 class="sec-title">Player <span>Roster</span></h2>
+  <button class="btn-sm pink" id="addPlayerBtn" style="display:none;" onclick="openAddPlayerModal()">＋ Add Player</button>
+</div>
+<div class="spotlight-grid" id="spotlightGrid"></div>
+</div>
+</div>
+<div id="page-coaches" class="page">
+<div class="container">
+<div class="sec-head">
+<h2 class="sec-title">Coaching <span>Staff</span></h2>
+<button class="btn-sm pink" id="addCoachBtn" style="display:none;" onclick="openCoachModal()">＋ Add Coach</button>
+</div>
+<div class="coaches-grid" id="coachesGrid"></div>
+</div>
+</div>
+<div id="page-sponsors" class="page">
+<div class="container">
+<div class="sec-head"><h2 class="sec-title">Team <span>Sponsors</span></h2></div>
+<p style="color:var(--muted);margin-bottom:1.5rem;font-size:.9rem;">We're grateful for the support of our amazing sponsors!</p>
+<div class="sponsors-grid" id="sponsorsGrid"></div>
+</div>
+</div>
+<div id="page-photos" class="page">
+<div class="container">
+<div class="sec-head">
+<h2 class="sec-title">Team <span>Photos</span></h2>
+<button class="btn-sm pink" id="addPhotoBtn" style="display:none;" onclick="document.getElementById('photoUpload').click()">＋ Add Photo</button>
+<input type="file" id="photoUpload" accept="image/*" multiple style="display:none;" onchange="uploadPhotos(event)">
+</div>
+<div class="photos-grid" id="photosGrid"></div>
+</div>
+</div>
+
+<!-- ══ LIVE PAGE ══ -->
+<div id="page-live" class="page">
+<div class="container">
+  <!-- LIVE NOW section -->
+  <div id="liveNowSection" style="margin-bottom:2.5rem;">
+    <div class="sec-head">
+      <h2 class="sec-title">🔴 <span>Live Now</span></h2>
+      <div id="adminLiveControls" style="display:none;gap:.75rem;flex-wrap:wrap;display:none;">
+        <button class="btn-sm pink" onclick="openGoLiveModal()">🔴 Go Live</button>
+        <button class="btn-sm" id="endLiveBtn" onclick="endLiveStream()" style="display:none;">⏹ End Stream</button>
+      </div>
+    </div>
+    <div id="livePlayerWrap"></div>
+  </div>
+  <!-- PAST STREAMS section -->
+  <div>
+    <div class="sec-head">
+      <h2 class="sec-title">📼 <span>Game Replays</span></h2>
+    </div>
+    <div id="pastStreamsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.25rem;"></div>
+    <div id="noReplays" style="text-align:center;padding:3rem;color:var(--muted);">
+      <div style="font-size:2rem;margin-bottom:.5rem;">📼</div>
+      <div>No replays yet. Saved streams will appear here after games.</div>
+    </div>
+  </div>
+</div>
+</div>
+<div class="overlay" id="gameModalOverlay">
+<div class="modal" style="max-width:860px;">
+<h2>📋 Enter Game Stats</h2>
+<div class="modal-grid">
+<div class="fg"><label>Date</label><input type="text" id="gDate" placeholder="e.g. April 5, 2026"></div>
+<div class="fg"><label>Opponent</label><input type="text" id="gOpp" placeholder="Team name"></div>
+<div class="fg"><label>Our Score</label><input type="number" id="gOurs" min="0" value="0"></div>
+<div class="fg"><label>Their Score</label><input type="number" id="gTheirs" min="0" value="0"></div>
+<div class="fg"><label>Location</label><input type="text" id="gLoc" placeholder="Field / Park name"></div>
+<div class="fg"><label>Notes</label><input type="text" id="gNotes" placeholder="Game notes..."></div>
+<div class="fg" style="grid-column:1/-1;">
+  <label>📸 Box Score Image <span style="color:var(--muted);font-weight:400;">(optional — screenshot from GameChanger)</span></label>
+  <div id="boxScoreUploadArea" onclick="document.getElementById('boxScoreInput').click()" style="border:2px dashed var(--border);border-radius:12px;padding:1rem;text-align:center;cursor:pointer;transition:border-color .2s;margin-top:.25rem;">
+    <div id="boxScorePreview" style="display:none;"><img id="boxScoreImg" style="max-width:100%;max-height:200px;border-radius:8px;object-fit:contain;" alt="Box Score"></div>
+    <div id="boxScorePrompt" style="color:var(--muted);font-size:.85rem;">📷 Tap to upload box score image</div>
+  </div>
+  <input type="file" id="boxScoreInput" accept="image/*" style="display:none;" onchange="previewBoxScore(event)">
+  <div id="boxScoreClear" style="display:none;margin-top:.4rem;"><button class="btn-sm" onclick="clearBoxScore()" style="font-size:.75rem;">✕ Remove image</button></div>
+</div>
+</div>
+<div style="overflow-x:auto;">
+<table class="stat-entry-tbl">
+<thead><tr>
+<th style="text-align:left;min-width:110px;">Player</th>
+<th>POS</th><th>AB</th><th>H</th><th>2B</th><th>3B</th><th>HR</th>
+<th>RBI</th><th>R</th><th>BB</th><th>SO</th><th>SB</th>
+<th>PO</th><th>A</th><th>E</th>
+<th>IP</th><th>K</th><th>W</th><th>ER</th><th>HA</th>
+</tr></thead>
+<tbody id="statEntryBody"></tbody>
+</table>
+</div>
+<div class="modal-actions">
+<button class="btn-sm" onclick="closeModal('gameModalOverlay')">Cancel</button>
+<button class="btn-sm pink" onclick="saveGame()">Save Game ✓</button>
+</div>
+</div>
+</div>
+<div class="overlay" id="schedModalOverlay">
+<div class="modal" style="max-width:480px;">
+<h2>📅 Add Scheduled Game</h2>
+<div class="modal-grid">
+<div class="fg"><label>Date</label><input type="date" id="sDate" style="color-scheme:dark;"></div>
+<div class="fg"><label>Time</label><input type="time" id="sTime" style="color-scheme:dark;"></div>
+<div class="fg"><label>Opponent</label><input type="text" id="sOpp" placeholder="Team name"></div>
+<div class="fg"><label>Location</label><input type="text" id="sLoc" placeholder="Field / Park"></div>
+<div class="fg" style="grid-column:1/-1;">
+  <label>Home or Away?</label>
+  <div style="display:flex;gap:.5rem;margin-top:.25rem;">
+    <button type="button" id="homeBtn" onclick="setHomeAway('home')" style="flex:1;padding:.6rem;border-radius:10px;border:1.5px solid var(--green);background:rgba(52,211,153,.15);color:var(--green);font-family:'DM Sans',sans-serif;font-weight:700;font-size:.88rem;cursor:pointer;transition:all .2s;">🏠 Home</button>
+    <button type="button" id="awayBtn" onclick="setHomeAway('away')" style="flex:1;padding:.6rem;border-radius:10px;border:1.5px solid var(--border);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:700;font-size:.88rem;cursor:pointer;transition:all .2s;">✈️ Away</button>
+  </div>
+  <input type="hidden" id="sHomeAway" value="home">
+</div>
+<div class="fg" style="grid-column:1/-1;"><label>Notes</label><input type="text" id="sNotes" placeholder="Optional notes..."></div>
+</div>
+<div class="modal-actions">
+<button class="btn-sm" onclick="closeModal('schedModalOverlay')">Cancel</button>
+<button class="btn-sm pink" onclick="saveSchedule()">Add Game ✓</button>
+</div>
+</div>
+</div>
+<div class="overlay" id="standingsModalOverlay">
+<div class="modal" style="max-width:480px;">
+<h2>🏆 Add / Update Team</h2>
+<div class="modal-grid">
+<div class="fg" style="grid-column:1/-1;"><label>Team Name</label><input type="text" id="stTeam" placeholder="Team name"></div>
+<div class="fg"><label>Wins</label><input type="number" id="stW" min="0" value="0"></div>
+<div class="fg"><label>Losses</label><input type="number" id="stL" min="0" value="0"></div>
+<div class="fg"><label>Ties</label><input type="number" id="stT" min="0" value="0"></div>
+<div class="fg"><label>Runs Scored</label><input type="number" id="stRS" min="0" value="0"></div>
+<div class="fg"><label>Runs Against</label><input type="number" id="stRA" min="0" value="0"></div>
+</div>
+<div class="modal-actions">
+<button class="btn-sm" onclick="closeModal('standingsModalOverlay')">Cancel</button>
+<button class="btn-sm pink" onclick="saveStandings()">Save ✓</button>
+</div>
+</div>
+</div>
+<div class="overlay" id="mottoModalOverlay">
+<div class="modal" style="max-width:420px;">
+<h2>✏️ Edit Team Motto</h2>
+<div class="fg" style="margin-bottom:1rem;"><label>Motto</label><input type="text" id="mottoInput" placeholder="Your team motto..."></div>
+<div class="modal-actions">
+<button class="btn-sm" onclick="closeModal('mottoModalOverlay')">Cancel</button>
+<button class="btn-sm pink" onclick="saveMotto()">Save ✓</button>
+</div>
+</div>
+</div>
+<div class="overlay" id="coachModalOverlay">
+<div class="modal" style="max-width:480px;">
+<h2>👤 Add Coach</h2>
+<div class="modal-grid">
+<div class="fg"><label>Name</label><input type="text" id="cName" placeholder="Full name"></div>
+<div class="fg"><label>Role</label><input type="text" id="cRole" placeholder="e.g. Head Coach"></div>
+<div class="fg" style="grid-column:1/-1;"><label>Bio</label><textarea id="cBio" placeholder="Short bio..."></textarea></div>
+<div class="fg"><label>Emoji</label><input type="text" id="cEmoji" placeholder="⚾" maxlength="3"></div>
+</div>
+<div class="modal-actions">
+<button class="btn-sm" onclick="closeModal('coachModalOverlay')">Cancel</button>
+<button class="btn-sm pink" onclick="saveCoach()">Add ✓</button>
+</div>
+</div>
+</div>
+<div class="overlay" id="sponsorModalOverlay">
+<div class="modal" style="max-width:480px;">
+<h2>🏷 Add Sponsor</h2>
+<div class="modal-grid">
+<div class="fg"><label>Business Name</label><input type="text" id="spName" placeholder="Business name"></div>
+<div class="fg"><label>Sponsorship Level</label>
+<select id="spLevel"><option value="gold">Gold</option><option value="silver">Silver</option><option value="bronze">Bronze</option></select>
+</div>
+<div class="fg" style="grid-column:1/-1;"><label>Tagline <span style="color:var(--muted);font-weight:400;">(optional)</span></label><input type="text" id="spTag" placeholder="e.g. Proud sponsor of Diamond Divas!"></div>
+<div class="fg" style="grid-column:1/-1;"><label>Website URL <span style="color:var(--muted);font-weight:400;">(optional)</span></label><input type="text" id="spUrl" placeholder="e.g. https://www.yourbusiness.com"></div>
+<div class="fg" style="grid-column:1/-1;">
+  <label>Sponsor Logo <span style="color:var(--muted);font-weight:400;">(optional)</span></label>
+  <div id="spLogoArea" onclick="document.getElementById('spLogoInput').click()" style="border:2px dashed var(--border);border-radius:10px;padding:1rem;text-align:center;cursor:pointer;margin-top:.25rem;transition:border-color .2s;min-height:80px;display:flex;align-items:center;justify-content:center;gap:.75rem;">
+    <img id="spLogoPreview" style="max-height:60px;max-width:160px;object-fit:contain;display:none;border-radius:6px;" alt="Logo preview">
+    <div id="spLogoPrompt" style="color:var(--muted);font-size:.85rem;">📷 Tap to upload logo image</div>
+  </div>
+  <input type="file" id="spLogoInput" accept="image/*" style="display:none;" onchange="previewSponsorLogo(event)">
+</div>
+</div>
+<div class="modal-actions">
+<button class="btn-sm" onclick="closeModal('sponsorModalOverlay')">Cancel</button>
+<button class="btn-sm pink" onclick="saveSponsor()">Add Sponsor ✓</button>
+</div>
+</div>
+</div>
+<div class="overlay" id="pwModalOverlay">
+<div class="modal" style="max-width:480px;">
+<h2>🔑 Manage Passwords</h2>
+<p style="color:var(--muted);font-size:.85rem;margin-bottom:1.5rem;">Share the team password with all parents. Admin credentials are for coaches only.</p>
+<div class="fg" style="margin-bottom:1.25rem;"><label>Team (Parent) Password</label><input type="text" id="pwTeam" placeholder="Team password"></div>
+<div style="font-size:.7rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--lavender);margin-bottom:.75rem;border-top:1px solid var(--border);padding-top:1rem;">Admin Accounts</div>
+<div id="adminAccountsList" style="margin-bottom:1rem;"></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1rem;">
+<div class="fg"><label>New Username</label><input type="text" id="newAdminUser" placeholder="username"></div>
+<div class="fg"><label>Password</label><input type="text" id="newAdminPw" placeholder="password"></div>
+</div>
+<button class="btn-sm" onclick="addAdminAccount()" style="margin-bottom:1.5rem;">Add Admin</button>
+<div class="modal-actions">
+<button class="btn-sm" onclick="closeModal('pwModalOverlay')">Cancel</button>
+<button class="btn-sm pink" onclick="savePasswords()">Save ✓</button>
+</div>
+</div>
+</div>
+<div class="overlay" id="gcImportOverlay">
+<div class="modal" style="max-width:660px;">
+<h2>⚡ Import from GameChanger</h2>
+<div class="gc-step-bar">
+<div class="gc-step-tab active" id="gcTab1">1 · How to Export</div>
+<div class="gc-step-tab" id="gcTab2" style="border-left:1px solid var(--border);">2 · Upload CSV</div>
+<div class="gc-step-tab" id="gcTab3" style="border-left:1px solid var(--border);">3 · Review &amp; Save</div>
+</div>
+<div id="gcStep1">
+<div style="background:rgba(52,211,153,.07);border:1.5px solid rgba(52,211,153,.2);border-radius:14px;padding:1.25rem;margin-bottom:1.25rem;">
+<div style="font-weight:800;color:var(--green);margin-bottom:.75rem;">How to export from GameChanger:</div>
+<ol style="padding-left:1.25rem;display:flex;flex-direction:column;gap:.6rem;font-size:.88rem;line-height:1.5;">
+<li>Open the <strong>GameChanger app</strong> or <strong>web.gc.com</strong></li>
+<li>Select your <strong>Diamond Divas</strong> team</li>
+<li>Tap the <strong>Stats</strong> tab → scroll to bottom → <strong>"Export Stats"</strong></li>
+<li>Choose <strong>CSV format</strong> and save the file</li>
+<li>Come back here and upload the file in Step 2</li>
+</ol>
+</div>
+<div style="background:rgba(245,200,66,.07);border:1px solid rgba(245,200,66,.2);border-radius:10px;padding:1rem;margin-bottom:1.5rem;font-size:.82rem;color:var(--muted);line-height:1.6;">
+<strong style="color:var(--gold);">📌 Note:</strong> CSV export requires Staff/Admin access in GameChanger. After each game, export and re-import here — the portal updates instantly for everyone.
+</div>
+<div class="modal-actions">
+<button class="btn-sm" onclick="closeModal('gcImportOverlay')">Cancel</button>
+<button class="btn-sm pink" onclick="gcGoStep(2)">Next →</button>
+</div>
+</div>
+<div id="gcStep2" style="display:none;">
+<div class="gc-drop" id="gcDropZone" onclick="document.getElementById('gcCsvInput').click()" ondragover="gcDragOver(event)" ondrop="gcDrop(event)">
+<div style="font-size:2.5rem;margin-bottom:.5rem;">📂</div>
+<div style="font-weight:700;margin-bottom:.25rem;">Click to choose CSV file</div>
+<div style="font-size:.78rem;color:var(--muted);">or drag and drop your GameChanger export</div>
+<input type="file" id="gcCsvInput" accept=".csv,text/csv" style="display:none;" onchange="gcFileSelected(event)">
+</div>
+<div id="gcFileStatus" style="display:none;margin-top:.75rem;padding:.75rem 1rem;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.3);border-radius:10px;font-size:.85rem;color:var(--green);font-weight:600;"></div>
+<div style="border-top:1px solid var(--border);padding-top:1.25rem;margin-top:1.25rem;">
+<div style="font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--lavender);margin-bottom:.75rem;">Attach to a Game (optional)</div>
+<div class="modal-grid" style="margin-bottom:.5rem;">
+<div class="fg"><label>Date</label><input type="text" id="gcDate" placeholder="April 5, 2026"></div>
+<div class="fg"><label>Opponent</label><input type="text" id="gcOpp" placeholder="Team name"></div>
+<div class="fg"><label>Our Score</label><input type="number" id="gcOurs" min="0" value="0"></div>
+<div class="fg"><label>Their Score</label><input type="number" id="gcTheirs" min="0" value="0"></div>
+</div>
+</div>
+<div class="modal-actions" style="margin-top:1rem;">
+<button class="btn-sm" onclick="gcGoStep(1)">← Back</button>
+<button class="btn-sm pink" onclick="gcProcessCSV()" id="gcProcessBtn" disabled>Parse CSV →</button>
+</div>
+</div>
+<div id="gcStep3" style="display:none;">
+<div style="font-size:.82rem;color:var(--muted);margin-bottom:1rem;">Review matched stats. Green = matched successfully.</div>
+<div style="overflow-x:auto;margin-bottom:1.25rem;"><table id="gcReviewTable" style="width:100%;border-collapse:collapse;font-size:.82rem;">
+<thead id="gcReviewHead"><tr style="background:rgba(52,211,153,.08);">
+<th style="text-align:left;padding:.5rem .75rem;font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:var(--green);border-bottom:1px solid var(--border);">Player</th>
+<th style="padding:.5rem .4rem;font-size:.65rem;text-transform:uppercase;color:var(--lavender);border-bottom:1px solid var(--border);">AB</th>
+<th style="padding:.5rem .4rem;font-size:.65rem;text-transform:uppercase;color:var(--lavender);border-bottom:1px solid var(--border);">H</th>
+<th style="padding:.5rem .4rem;font-size:.65rem;text-transform:uppercase;color:var(--lavender);border-bottom:1px solid var(--border);">2B</th>
+<th style="padding:.5rem .4rem;font-size:.65rem;text-transform:uppercase;color:var(--lavender);border-bottom:1px solid var(--border);">3B</th>
+<th style="padding:.5rem .4rem;font-size:.65rem;text-transform:uppercase;color:var(--lavender);border-bottom:1px solid var(--border);">HR</th>
+<th style="padding:.5rem .4rem;font-size:.65rem;text-transform:uppercase;color:var(--lavender);border-bottom:1px solid var(--border);">RBI</th>
+<th style="padding:.5rem .4rem;font-size:.65rem;text-transform:uppercase;color:var(--lavender);border-bottom:1px solid var(--border);">R</th>
+<th style="padding:.5rem .4rem;font-size:.65rem;text-transform:uppercase;color:var(--lavender);border-bottom:1px solid var(--border);">BB</th>
+<th style="padding:.5rem .4rem;font-size:.65rem;text-transform:uppercase;color:var(--lavender);border-bottom:1px solid var(--border);">SO</th>
+<th style="padding:.5rem .4rem;font-size:.65rem;text-transform:uppercase;color:var(--lavender);border-bottom:1px solid var(--border);">SB</th>
+<th style="padding:.5rem .4rem;font-size:.65rem;text-transform:uppercase;color:var(--gold);border-bottom:1px solid var(--border);">IP</th>
+<th style="padding:.5rem .4rem;font-size:.65rem;text-transform:uppercase;color:var(--gold);border-bottom:1px solid var(--border);">K</th>
+<th style="padding:.5rem .4rem;font-size:.65rem;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);">PO</th>
+<th style="padding:.5rem .4rem;font-size:.65rem;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);">A</th>
+<th style="padding:.5rem .4rem;font-size:.65rem;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);">E</th>
+<th style="padding:.5rem .4rem;font-size:.65rem;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);">✓</th>
+</tr></thead>
+<tbody id="gcReviewBody"></tbody>
+</table></div>
+<div id="gcImportWarnings" style="display:none;margin-bottom:1rem;padding:.75rem 1rem;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.25);border-radius:10px;font-size:.82rem;color:var(--red);"></div>
+<div class="modal-actions">
+<button class="btn-sm" onclick="gcGoStep(2)">← Re-upload</button>
+<button class="btn-sm pink" onclick="gcSaveImport()">✓ Save to Portal</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Go Live Modal -->
+<div class="overlay" id="goLiveModal">
+<div class="modal" style="max-width:540px;">
+<h2>🟣 Start Twitch Stream</h2>
+<p style="color:var(--muted);font-size:.88rem;margin-bottom:1.5rem;line-height:1.6;">
+  Stream from the <strong>Twitch app</strong> on your phone — no subscribers needed. Parents watch right here in the portal.
+</p>
+<div style="background:rgba(145,70,255,.08);border:1.5px solid rgba(145,70,255,.25);border-radius:14px;padding:1.25rem;margin-bottom:1.25rem;">
+  <div style="font-weight:800;color:#9146ff;margin-bottom:.75rem;font-size:.9rem;">📱 First time? One-time setup:</div>
+  <ol style="padding-left:1.25rem;display:flex;flex-direction:column;gap:.4rem;font-size:.84rem;color:var(--white);line-height:1.5;">
+    <li>Download the <strong>Twitch app</strong> and create a free account at <strong>twitch.tv</strong></li>
+    <li>In Twitch app → tap your profile icon → <strong>Go Live</strong></li>
+    <li>Your Twitch channel name is your username (e.g. <strong>diamonddivas10u</strong>)</li>
+    <li>Enter your channel name below once — it saves for every game! ✅</li>
+  </ol>
+</div>
+<div style="background:rgba(52,211,153,.07);border:1.5px solid rgba(52,211,153,.2);border-radius:14px;padding:1.25rem;margin-bottom:1.5rem;">
+  <div style="font-weight:800;color:var(--green);margin-bottom:.75rem;font-size:.9rem;">🎮 How to go live each game:</div>
+  <ol style="padding-left:1.25rem;display:flex;flex-direction:column;gap:.4rem;font-size:.84rem;color:var(--white);line-height:1.5;">
+    <li>Open the <strong>Twitch app</strong> → tap your profile → <strong>Go Live</strong></li>
+    <li>Set a title like <strong>"Diamond Divas vs Tigers"</strong></li>
+    <li>Tap <strong>Start Stream</strong> — parents see it here automatically 🔴</li>
+    <li>When done, tap <strong>End Stream</strong> in Twitch</li>
+    <li>Come back here and tap <strong>⏹ End Stream</strong> to save the replay</li>
+  </ol>
+</div>
+<div class="fg" style="margin-bottom:1rem;">
+  <label>Your Twitch Channel Name</label>
+  <input type="text" id="liveUrlInput" placeholder="e.g. diamonddivas10u" autocomplete="off" autocorrect="off" autocapitalize="off">
+  <div style="font-size:.75rem;color:var(--muted);margin-top:.35rem;">Just your username — not the full URL. This saves automatically.</div>
+</div>
+<div class="fg" style="margin-bottom:1rem;">
+  <label>Game Title (shown to parents)</label>
+  <input type="text" id="liveTitleInput" placeholder="e.g. Diamond Divas vs Tigers — March 7">
+</div>
+<div class="fg" style="margin-bottom:1.5rem;">
+  <label>Attach to Game (optional)</label>
+  <select id="liveGameSelect">
+    <option value="">-- Not attached to a game yet --</option>
+  </select>
+</div>
+<div class="modal-actions">
+  <button class="btn-sm" onclick="closeModal('goLiveModal')">Cancel</button>
+  <button class="btn-sm pink" onclick="startLiveStream()">🔴 Go Live in Portal</button>
+</div>
+</div>
+</div>
+
+<!-- Save Replay Modal -->
+<div class="overlay" id="saveReplayModal">
+<div class="modal" style="max-width:480px;">
+<h2>📼 Save Stream as Replay</h2>
+<p style="color:var(--muted);font-size:.88rem;margin-bottom:1.5rem;">Attach this stream to a game so parents can rewatch it anytime.</p>
+<div class="fg" style="margin-bottom:1rem;">
+  <label>Replay Title</label>
+  <input type="text" id="replayTitle" placeholder="e.g. Game vs Tigers — April 5">
+</div>
+<div class="fg" style="margin-bottom:1.5rem;">
+  <label>Attach to Game</label>
+  <select id="replayGameSelect">
+    <option value="">-- Not attached to a specific game --</option>
+  </select>
+</div>
+<input type="hidden" id="replayVideoId">
+<div class="modal-actions">
+  <button class="btn-sm" onclick="closeModal('saveReplayModal');endLiveStream(true)">Skip — Just End Stream</button>
+  <button class="btn-sm pink" onclick="saveReplay()">💾 Save Replay</button>
+</div>
+</div>
+</div>
+
+<!-- Box Score Viewer Modal -->
+<div class="overlay" id="boxScoreViewModal">
+<div class="modal" style="max-width:700px;">
+<h2>📋 Box Score</h2>
+<div id="boxScoreViewContent" style="text-align:center;"></div>
+<div class="modal-actions">
+  <button class="btn-sm" onclick="closeModal('boxScoreViewModal')">Close</button>
+</div>
+</div>
+</div>
+
+<!-- Box Score Upload Modal (for existing games) -->
+<div class="overlay" id="boxScoreUploadModal">
+<div class="modal" style="max-width:620px;">
+<h2>🤖 AI Box Score Scanner</h2>
+<p style="color:var(--muted);font-size:.85rem;margin-bottom:1.25rem;line-height:1.6;">Upload a screenshot from GameChanger and the AI will read every player's stats automatically. Review before saving.</p>
+
+<!-- Step 1: Upload -->
+<div id="bsStep1">
+  <div id="bsUploadArea" onclick="document.getElementById('bsFileInput').click()" style="border:2px dashed var(--border);border-radius:12px;padding:2rem;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:1rem;">
+    <div id="bsUploadPreview" style="display:none;"><img id="bsUploadImg" style="max-width:100%;max-height:200px;border-radius:8px;object-fit:contain;" alt="Box Score"></div>
+    <div id="bsUploadPrompt">
+      <div style="font-size:2rem;margin-bottom:.5rem;">📸</div>
+      <div style="color:var(--white);font-weight:600;margin-bottom:.25rem;">Tap to upload box score screenshot</div>
+      <div style="color:var(--muted);font-size:.78rem;">Screenshot from GameChanger app or web</div>
+    </div>
+  </div>
+  <input type="file" id="bsFileInput" accept="image/*" style="display:none;" onchange="previewBsUpload(event)">
+  <input type="hidden" id="bsGameId">
+  <div class="modal-actions">
+    <button class="btn-sm" onclick="closeModal('boxScoreUploadModal')">Cancel</button>
+    <button class="btn-sm pink" id="bsScanBtn" onclick="runAIScan()" disabled style="gap:.5rem;display:inline-flex;align-items:center;">
+      🤖 Scan with AI
+    </button>
+  </div>
+</div>
+
+<!-- Step 2: Scanning -->
+<div id="bsStep2" style="display:none;text-align:center;padding:2rem 1rem;">
+  <div style="font-size:2.5rem;margin-bottom:1rem;" id="bsScanIcon">🤖</div>
+  <div style="font-family:'Playfair Display',serif;font-size:1.2rem;margin-bottom:.5rem;" id="bsScanTitle">Reading box score…</div>
+  <div style="color:var(--muted);font-size:.85rem;" id="bsScanSub">The AI is identifying each player and their stats</div>
+  <div style="margin-top:1.5rem;height:4px;background:var(--border);border-radius:4px;overflow:hidden;">
+    <div id="bsScanBar" style="height:100%;width:0%;background:linear-gradient(90deg,var(--pink),var(--lavender));border-radius:4px;transition:width .4s ease;"></div>
+  </div>
+</div>
+
+<!-- Step 3: Review & Save -->
+<div id="bsStep3" style="display:none;">
+  <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:1rem;padding:.6rem 1rem;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.2);border-radius:10px;">
+    <span style="font-size:1.1rem;">✅</span>
+    <span style="font-size:.85rem;color:var(--green);font-weight:600;" id="bsScanSuccessMsg">Found stats for 11 players. Review and edit below.</span>
+  </div>
+  <div id="bsWarningBox" style="display:none;margin-bottom:.75rem;padding:.6rem 1rem;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2);border-radius:10px;font-size:.82rem;color:var(--red);"></div>
+  <!-- Score row -->
+  <div style="display:flex;gap:1rem;margin-bottom:1rem;align-items:flex-end;flex-wrap:wrap;">
+    <div class="fg" style="margin:0;flex:1;min-width:120px;"><label style="color:var(--green);">💎 Our Score</label><input type="number" id="bsOurScore" min="0" value="0" style="font-size:1.3rem;text-align:center;"></div>
+    <div style="font-size:1.5rem;color:var(--muted);padding-bottom:.5rem;">–</div>
+    <div class="fg" style="margin:0;flex:1;min-width:120px;"><label>Their Score</label><input type="number" id="bsTheirScore" min="0" value="0" style="font-size:1.3rem;text-align:center;"></div>
+    <div class="fg" style="margin:0;flex:2;min-width:160px;"><label>Opponent</label><input type="text" id="bsOpponent" placeholder="Opponent name"></div>
+    <div class="fg" style="margin:0;flex:2;min-width:160px;"><label>Date</label><input type="date" id="bsDate" style="color-scheme:dark;"></div>
+  </div>
+  <!-- Stats table -->
+  <div style="overflow-x:auto;margin-bottom:1rem;max-height:280px;overflow-y:auto;">
+    <table style="width:100%;border-collapse:collapse;font-size:.8rem;">
+      <thead id="bsReviewHead" style="position:sticky;top:0;background:var(--card);z-index:1;"></thead>
+      <tbody id="bsReviewBody"></tbody>
+    </table>
+  </div>
+  <div class="modal-actions">
+    <button class="btn-sm" onclick="bsBackToUpload()">← Re-scan</button>
+    <button class="btn-sm pink" onclick="saveBsWithStats()">💾 Save Game + Stats</button>
+  </div>
+</div>
+
+</div>
+</div>
+
+<!-- Quick Score Modal -->
+<div class="overlay" id="quickScoreModal">
+<div class="modal" style="max-width:420px;">
+<h2>⚾ Enter Final Score</h2>
+<p style="color:var(--muted);font-size:.85rem;margin-bottom:1.5rem;line-height:1.6;">Enter the score to record this game. You can add full player stats later from the Stats page.</p>
+<div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;">
+  <div class="fg" style="flex:1;margin:0;">
+    <label style="color:var(--green);">💎 Diamond Divas</label>
+    <input type="number" id="qsOurs" min="0" value="0" style="font-size:1.5rem;text-align:center;padding:.75rem;">
+  </div>
+  <div style="font-size:1.5rem;color:var(--muted);padding-top:1.5rem;">–</div>
+  <div class="fg" style="flex:1;margin:0;">
+    <label id="qsOppLabel" style="color:var(--muted);">Opponent</label>
+    <input type="number" id="qsTheirs" min="0" value="0" style="font-size:1.5rem;text-align:center;padding:.75rem;">
+  </div>
+</div>
+<div class="fg" style="margin-bottom:1rem;">
+  <label>Location (optional)</label>
+  <input type="text" id="qsLoc" placeholder="Field / Park">
+</div>
+<div class="fg" style="margin-bottom:1rem;">
+  <label>Notes (optional)</label>
+  <input type="text" id="qsNotes" placeholder="e.g. Rain delay, tournament game...">
+</div>
+<div class="fg" style="margin-bottom:1.5rem;">
+  <label>📸 Box Score Image <span style="color:var(--muted);font-weight:400;">(optional)</span></label>
+  <div id="qsBoxScoreArea" onclick="document.getElementById('qsBoxScoreInput').click()" style="border:2px dashed var(--border);border-radius:10px;padding:.75rem;text-align:center;cursor:pointer;margin-top:.25rem;">
+    <div id="qsBoxScorePreview" style="display:none;"><img id="qsBoxScoreImg" style="max-width:100%;max-height:120px;border-radius:6px;object-fit:contain;" alt="Box Score"></div>
+    <div id="qsBoxScorePrompt" style="color:var(--muted);font-size:.8rem;">📷 Tap to attach box score screenshot</div>
+  </div>
+  <input type="file" id="qsBoxScoreInput" accept="image/*" style="display:none;" onchange="previewQsBoxScore(event)">
+</div>
+<input type="hidden" id="qsSchedId">
+<div class="modal-actions">
+  <button class="btn-sm" onclick="closeModal('quickScoreModal')">Cancel</button>
+  <button class="btn-sm pink" onclick="saveQuickScore()">Save Result ✓</button>
+</div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+// ══════════════════════════════════════════════════════
+// SUPABASE CONFIG
+// ══════════════════════════════════════════════════════
+const SUPA_URL  = 'https://chefbuiktiensfevaqzs.supabase.co';
+const SUPA_KEY  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNoZWZidWlrdGllbnNmZXZhcXpzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE1NTU3MDcsImV4cCI6MjA4NzEzMTcwN30.1tKC1XPVzuHxDgpDF3XsnAm8VRM51DfyL2GzivVJ1Es';
+let db = null;
+try {
+db = supabase.createClient(SUPA_URL, SUPA_KEY);
+} catch(e) {
+console.warn('Supabase failed to init:', e);
+}
+// ══════════════════════════════════════════════════════
+// PLAYERS
+// ══════════════════════════════════════════════════════
+const BASE_PLAYERS = [
+{num:1,  name:'Lorelei Davis'},
+{num:23, name:'Charlotte Covey'},
+{num:29, name:'Emmerson Glass'},
+{num:22, name:'Giuliana Lewis'},
+{num:6,  name:'Hazel Lowe'},
+{num:14, name:'Isabella Broadnax'},
+{num:27, name:'Jaylin Rivas'},
+{num:2,  name:'Katie Hill'},
+{num:24, name:'Millie Britz'},
+{num:13, name:'Mykenzie Bade'},
+{num:3,  name:'Paisley Robb'},
+];
+let PLAYERS = [...BASE_PLAYERS.map(p=>({...p}))];
+// playerOrder stores custom sort — array of player nums
+let playerOrder = [];
+const POSITIONS = ['P','C','1B','2B','3B','SS','LF','CF','RF','DP','FLEX','Bench'];
+// ══════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════
+let games=[], schedule=[], standings=[], coaches=[], sponsors=[], photos=[];
+let playerPhotos={}, coachPhotos={}; // {num: base64src} and {id: base64src}
+let settings={}, adminAccts=[];
+let currentUser=null, currentView='batting', sortCol=null, sortAsc=false, selectedPlayer=null;
+// ══════════════════════════════════════════════════════
+// SUPABASE HELPERS
+// ══════════════════════════════════════════════════════
+function setSyncing(msg){
+const bar=document.getElementById('syncStatus');
+const txt=document.getElementById('syncText');
+if(!bar)return;
+bar.className='sync-bar syncing';
+txt.textContent=msg||'Syncing…';
+}
+function setSynced(){
+const bar=document.getElementById('syncStatus');
+const txt=document.getElementById('syncText');
+if(!bar)return;
+bar.className='sync-bar';
+txt.textContent='Live · All members see the same data';
+}
+function setSyncError(msg){
+const bar=document.getElementById('syncStatus');
+const txt=document.getElementById('syncText');
+if(!bar)return;
+bar.className='sync-bar error';
+txt.textContent=msg||'Sync error — check your connection';
+}
+async function loadAllData(){
+if(!db) { console.warn('No DB connection'); return false; }
+try {
+const [gRes,sRes,stRes,cRes,spRes,phRes,setRes,aRes] = await Promise.all([
+db.from('games').select('*').order('created_at',{ascending:false}),
+db.from('schedule').select('*').order('date',{ascending:true}),
+db.from('standings').select('*'),
+db.from('coaches').select('*').order('sort_order',{ascending:true}),
+db.from('sponsors').select('*'),
+db.from('photos').select('*').order('created_at',{ascending:false}),
+db.from('settings').select('*'),
+db.from('admin_accounts').select('*'),
+]);
+games     = (gRes.data  || []).map(g=>({
+  ...g,
+  stats: typeof g.stats === 'string' ? (() => { try{ return JSON.parse(g.stats); }catch(e){ return {}; } })() : (g.stats||{})
+}));
+schedule  = sRes.data  || [];
+standings = stRes.data || [];
+coaches   = cRes.data  || [];
+sponsors  = spRes.data || [];
+photos    = phRes.data || [];
+adminAccts= aRes.data  || [];
+settings  = {};
+playerPhotos = {};
+coachPhotos = {};
+// Reset PLAYERS to base list before applying overrides
+PLAYERS = [...BASE_PLAYERS.map(p=>({...p}))];
+(setRes.data||[]).forEach(r=>{
+  settings[r.key]=r.value;
+  if(r.key.startsWith('player_photo_')){playerPhotos[r.key.replace('player_photo_','')]=r.value;}
+  if(r.key.startsWith('coach_photo_')){coachPhotos[r.key.replace('coach_photo_','')]=r.value;}
+  // Added players (stored as player_added_NUM = JSON {num,name})
+  if(r.key.startsWith('player_added_')){
+    try{
+      const data=JSON.parse(r.value);
+      if(data&&data.num&&data.name&&!PLAYERS.find(p=>p.num===data.num)){
+        PLAYERS.push({num:data.num,name:data.name,added:true});
+      }
+    }catch(e){}
+  }
+  // Deleted players
+  if(r.key.startsWith('player_deleted_')){
+    const num=parseInt(r.key.replace('player_deleted_',''));
+    if(r.value==='1') PLAYERS=PLAYERS.filter(p=>p.num!==num);
+  }
+  // Name overrides
+  if(r.key.startsWith('player_name_')){
+    const num=parseInt(r.key.replace('player_name_',''));
+    const p=PLAYERS.find(x=>x.num===num);
+    if(p) p.name=r.value;
+  }
+  // Number overrides
+  if(r.key.startsWith('player_num_')){
+    const origNum=parseInt(r.key.replace('player_num_',''));
+    const p=PLAYERS.find(x=>x.num===origNum);
+    if(p) p.displayNum=parseInt(r.value);
+  }
+});
+// Restore custom player order
+if(settings['player_order']){
+  try{
+    const order=JSON.parse(settings['player_order']);
+    if(Array.isArray(order)&&order.length){
+      playerOrder=order;
+      PLAYERS.sort((a,b)=>{ const ia=order.indexOf(a.num),ib=order.indexOf(b.num); return (ia===-1?999:ia)-(ib===-1?999:ib); });
+    }
+  }catch(e){}
+}
+return true;
+} catch(e) {
+console.error('Load error:',e);
+return false;
+}
+}
+async function dbSet(table, data, conflictCol){
+setSyncing('Saving…');
+try {
+// Serialize any object/array fields to JSON strings for Supabase
+const payload = {...data};
+Object.keys(payload).forEach(k => {
+  if(typeof payload[k]==='object' && payload[k]!==null) payload[k]=JSON.stringify(payload[k]);
+});
+const res = conflictCol
+? await db.from(table).upsert(payload,{onConflict:conflictCol})
+: await db.from(table).insert(payload);
+if(res.error){
+  console.error('dbSet error on',table,':',res.error);
+  throw res.error;
+}
+setSynced();
+return res.data;
+} catch(e) {
+const msg = e.message||String(e);
+setSyncError('Save failed — '+msg);
+toast('❌ Save failed: '+msg, true);
+console.error('dbSet threw:',e);
+throw e;
+}
+}
+async function dbDelete(table, id){
+setSyncing('Deleting…');
+try {
+const res = await db.from(table).delete().eq('id',id);
+if(res.error){setSyncError('Delete failed: '+res.error.message);toast('❌ Delete failed: '+res.error.message,true);return;}
+setSynced();
+} catch(e){setSyncError('Delete failed');toast('❌ Delete error: '+e.message,true);}
+}
+// ── Edit existing game score ──
+function openEditScoreModal(gameId){
+  const g=games.find(x=>x.id===gameId);if(!g)return;
+  let m=document.getElementById('editScoreModal');
+  if(!m){
+    m=document.createElement('div');m.id='editScoreModal';m.className='overlay';
+    m.innerHTML=`<div class="modal" style="max-width:420px;">
+      <h2>✏️ Edit Game Score</h2>
+      <div class="modal-grid">
+        <div class="fg"><label>Date</label><input type="text" id="esGDate" style="background:rgba(255,255,255,.04);"></div>
+        <div class="fg"><label>Opponent</label><input type="text" id="esGOpp"></div>
+        <div class="fg"><label>Our Score</label><input type="number" id="esGOurs" min="0"></div>
+        <div class="fg"><label>Their Score</label><input type="number" id="esGTheirs" min="0"></div>
+        <div class="fg" style="grid-column:1/-1;"><label>Location</label><input type="text" id="esGLoc"></div>
+        <div class="fg" style="grid-column:1/-1;"><label>Notes</label><input type="text" id="esGNotes"></div>
+      </div>
+      <input type="hidden" id="esGId">
+      <div class="modal-actions">
+        <button class="btn-sm" onclick="closeModal('editScoreModal')">Cancel</button>
+        <button class="btn-sm pink" onclick="saveEditScore()">Save ✓</button>
+      </div>
+    </div>`;
+    m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');});
+    document.body.appendChild(m);
+  }
+  document.getElementById('esGDate').value=g.date||'';
+  document.getElementById('esGOpp').value=g.opponent||'';
+  document.getElementById('esGOurs').value=g.our_score??0;
+  document.getElementById('esGTheirs').value=g.their_score??0;
+  document.getElementById('esGLoc').value=g.location||'';
+  document.getElementById('esGNotes').value=g.notes||'';
+  document.getElementById('esGId').value=g.id;
+  m.classList.add('open');
+}
+async function saveEditScore(){
+  const id=parseInt(document.getElementById('esGId').value);
+  const updates={
+    date:document.getElementById('esGDate').value.trim(),
+    opponent:document.getElementById('esGOpp').value.trim(),
+    our_score:+document.getElementById('esGOurs').value,
+    their_score:+document.getElementById('esGTheirs').value,
+    location:document.getElementById('esGLoc').value.trim(),
+    notes:document.getElementById('esGNotes').value.trim(),
+  };
+  setSyncing('Saving…');
+  try {
+    const res=await db.from('games').update(updates).eq('id',id);
+    if(res.error) throw res.error;
+    const g=games.find(x=>x.id===id);if(g)Object.assign(g,updates);
+    setSynced();
+    closeModal('editScoreModal');
+    renderAll();
+    toast('Score updated! ✓');
+  } catch(e){
+    setSyncError('Save failed');
+    toast('❌ Save failed: '+e.message,true);
+  }
+}
+async function setSetting(key, value){
+  if(!db){console.warn('No DB');return;}
+  const res = await db.from('settings').upsert({key,value},{onConflict:'key'});
+  if(res.error){
+    console.error('setSetting failed:', res.error);
+    setSyncError('Save failed — '+res.error.message);
+    toast('Save failed: '+res.error.message, true);
+  } else {
+    setSynced();
+  }
+}
+// ══════════════════════════════════════════════════════
+// LIVE STREAMING
+// ══════════════════════════════════════════════════════
+function twitchEmbedHtml(channel, divId){
+  // Twitch requires parent = current hostname
+  const parent = window.location.hostname || 'localhost';
+  return `<iframe
+    src="https://player.twitch.tv/?channel=${encodeURIComponent(channel)}&parent=${parent}&autoplay=true&muted=false"
+    frameborder="0" allowfullscreen scrolling="no"
+    style="position:absolute;inset:0;width:100%;height:100%;border:none;"
+    allow="autoplay; encrypted-media; picture-in-picture"></iframe>`;
+}
+
+function twitchVodHtml(videoId){
+  const parent = window.location.hostname || 'localhost';
+  return `<iframe
+    src="https://player.twitch.tv/?video=${encodeURIComponent(videoId)}&parent=${parent}&autoplay=false"
+    frameborder="0" allowfullscreen scrolling="no"
+    style="position:absolute;inset:0;width:100%;height:100%;border:none;"
+    allow="autoplay; encrypted-media; picture-in-picture"></iframe>`;
+}
+
+function populateLiveGameSelect(selectId){
+  const sel=document.getElementById(selectId);
+  if(!sel)return;
+  sel.innerHTML='<option value="">-- Not attached to a game --</option>';
+  games.forEach(g=>{
+    const o=document.createElement('option');
+    o.value=g.id;
+    const w=g.our_score>g.their_score?'W':'L';
+    o.textContent=`${g.date} vs ${g.opponent} (${w} ${g.our_score}-${g.their_score})`;
+    sel.appendChild(o);
+  });
+}
+
+function openGoLiveModal(){
+  // Pre-fill saved channel name if exists
+  document.getElementById('liveUrlInput').value=settings['twitch_channel']||'';
+  document.getElementById('liveTitleInput').value='';
+  populateLiveGameSelect('liveGameSelect');
+  openModal('goLiveModal');
+}
+
+async function startLiveStream(){
+  const channel=document.getElementById('liveUrlInput').value.trim().replace(/^@/,'').replace(/.*twitch\.tv\//,'');
+  const title=document.getElementById('liveTitleInput').value.trim()||'Diamond Divas Live';
+  const gameId=document.getElementById('liveGameSelect').value;
+  if(!channel){toast('Please enter your Twitch channel name.',true);return;}
+  // Save channel name for next time
+  await setSetting('twitch_channel', channel);
+  settings['twitch_channel']=channel;
+  const liveData=JSON.stringify({channel,title,gameId,startedAt:new Date().toISOString(),isLive:true});
+  await setSetting('live_stream',liveData);
+  settings['live_stream']=liveData;
+  closeModal('goLiveModal');
+  showPage('live');
+  toast('🔴 Stream is live! Parents can watch now.');
+}
+
+async function endLiveStream(skipSave=false){
+  const liveRaw=settings['live_stream'];
+  if(!liveRaw)return;
+  let live={};
+  try{live=JSON.parse(liveRaw);}catch(e){}
+  if(!skipSave&&live.channel){
+    document.getElementById('replayTitle').value=live.title||'Game Replay';
+    document.getElementById('replayVideoId').value=live.channel;
+    populateLiveGameSelect('replayGameSelect');
+    if(live.gameId)document.getElementById('replayGameSelect').value=live.gameId;
+    openModal('saveReplayModal');
+    return;
+  }
+  await setSetting('live_stream','');
+  settings['live_stream']='';
+  renderLive();
+  toast('Stream ended.');
+}
+
+async function saveReplay(){
+  const channel=document.getElementById('replayVideoId').value;
+  const title=document.getElementById('replayTitle').value.trim()||'Game Replay';
+  const gameId=document.getElementById('replayGameSelect').value;
+  if(!channel){toast('No channel found.',true);return;}
+  let replays=[];
+  try{replays=JSON.parse(settings['replays']||'[]');}catch(e){}
+  // Store channel + timestamp — Twitch VODs need to be looked up separately
+  replays.unshift({channel,title,gameId,savedAt:new Date().toISOString(),id:Date.now()});
+  const replaysStr=JSON.stringify(replays);
+  await setSetting('replays',replaysStr);
+  settings['replays']=replaysStr;
+  await setSetting('live_stream','');
+  settings['live_stream']='';
+  closeModal('saveReplayModal');
+  renderLive();
+  toast('📼 Replay saved! Find it in Game Replays.');
+}
+
+async function deleteReplay(id){
+  if(!confirm('Delete this replay?'))return;
+  let replays=[];
+  try{replays=JSON.parse(settings['replays']||'[]');}catch(e){}
+  replays=replays.filter(r=>r.id!==id);
+  const str=JSON.stringify(replays);
+  await setSetting('replays',str);
+  settings['replays']=str;
+  renderLive();
+  toast('Replay deleted.');
+}
+
+function renderLive(){
+  const isAdmin=currentUser?.type==='admin';
+  const adminCtrl=document.getElementById('adminLiveControls');
+  if(adminCtrl){adminCtrl.style.display=isAdmin?'flex':'none';}
+
+  // Parse live stream data
+  let live=null;
+  try{if(settings['live_stream'])live=JSON.parse(settings['live_stream']);}catch(e){}
+  const isLive=live&&live.channel&&live.isLive;
+
+  // Update nav button
+  const liveBtn=document.getElementById('liveNavBtn');
+  if(liveBtn){
+    liveBtn.style.color=isLive?'var(--red)':'var(--muted)';
+    liveBtn.innerHTML=isLive?'🔴 Live':'📺 Live';
+  }
+
+  // Render live player
+  const wrap=document.getElementById('livePlayerWrap');
+  if(isLive){
+    const endBtn=document.getElementById('endLiveBtn');
+    if(endBtn)endBtn.style.display=isAdmin?'':'none';
+    const parent=window.location.hostname||'localhost';
+    wrap.innerHTML=`
+      <div class="live-player-card">
+        <div class="live-player-header">
+          <span class="live-badge"><span class="live-dot"></span>LIVE NOW</span>
+          <span class="live-player-title">${live.title||'Diamond Divas Live'}</span>
+          ${isAdmin?`<button class="btn-sm" style="background:rgba(248,113,113,.15);border-color:rgba(248,113,113,.4);color:var(--red);" onclick="endLiveStream()">⏹ End Stream</button>`:''}
+        </div>
+        <div class="live-iframe-wrap">
+          <iframe src="https://player.twitch.tv/?channel=${encodeURIComponent(live.channel)}&parent=${parent}&autoplay=true&muted=false"
+            allowfullscreen loading="lazy"
+            allow="autoplay; encrypted-media; picture-in-picture"></iframe>
+        </div>
+        <div style="padding:.75rem 1.25rem;background:rgba(145,70,255,.05);border-top:1px solid var(--border);font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;">
+          <span>🟣 <strong style="color:var(--white);">Streaming on Twitch</strong> · <a href="https://twitch.tv/${encodeURIComponent(live.channel)}" target="_blank" rel="noopener" style="color:#9146ff;">twitch.tv/${live.channel}</a></span>
+          <span style="margin-left:auto;">📱 Tap fullscreen for best experience</span>
+        </div>
+      </div>`;
+  } else {
+    const savedChannel=settings['twitch_channel']||'';
+    wrap.innerHTML=`
+      <div class="card">
+        <div class="offline-placeholder">
+          <div class="off-icon">🟣</div>
+          <div style="font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:.75rem;">No Live Stream Right Now</div>
+          <p style="color:var(--muted);font-size:.9rem;line-height:1.7;">
+            ${isAdmin
+              ?`Ready to stream? Open the <strong style="color:var(--white);">Twitch app</strong>, go live, then tap the button below.<br><br>
+                <button class="btn-sm pink" onclick="openGoLiveModal()" style="margin-top:.25rem;">🔴 Start Streaming</button>`
+              :`When a game is streaming you'll see a <span style="color:var(--red);font-weight:700;">🔴 Live</span> badge in the nav.
+                ${savedChannel?`<br><br>📺 Follow along on Twitch: <a href="https://twitch.tv/${encodeURIComponent(savedChannel)}" target="_blank" rel="noopener" style="color:#9146ff;">twitch.tv/${savedChannel}</a>`:''}` }
+          </p>
+        </div>
+      </div>`;
+  }
+
+  // Render replays
+  let replays=[];
+  try{replays=JSON.parse(settings['replays']||'[]');}catch(e){}
+  const noReplays=document.getElementById('noReplays');
+  const grid=document.getElementById('pastStreamsGrid');
+  if(!replays.length){
+    if(noReplays)noReplays.style.display='block';
+    if(grid)grid.innerHTML='';
+    return;
+  }
+  if(noReplays)noReplays.style.display='none';
+  if(grid){
+    grid.innerHTML=replays.map(r=>{
+      const g=games.find(x=>String(x.id)===String(r.gameId));
+      const gameTag=g?`<div class="replay-game-tag">⚾ ${g.date} vs ${g.opponent}</div>`:'';
+      const date=r.savedAt?new Date(r.savedAt).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
+      const twitchUrl=`https://twitch.tv/${encodeURIComponent(r.channel)}/videos`;
+      return`<div class="replay-card">
+        <a href="${twitchUrl}" target="_blank" rel="noopener" style="text-decoration:none;display:block;">
+          <div class="replay-thumb" style="background:linear-gradient(135deg,#6441a4,#9146ff);">
+            <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;">
+              <div style="font-size:2.2rem;">🟣</div>
+              <div style="font-size:.82rem;color:rgba(255,255,255,.9);font-weight:700;">Watch on Twitch</div>
+              <div style="font-size:.72rem;color:rgba(255,255,255,.6);">twitch.tv/${r.channel}</div>
+            </div>
+          </div>
+        </a>
+        <div class="replay-info">
+          <div class="replay-title">${r.title}</div>
+          <div class="replay-meta">${date}</div>
+          ${gameTag}
+          ${isAdmin?`<button class="btn-sm" onclick="deleteReplay(${r.id})" style="margin-top:.75rem;font-size:.75rem;">🗑 Delete</button>`:''}
+        </div>
+      </div>`;
+    }).join('');
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// BOOT
+// ══════════════════════════════════════════════════════
+async function boot(){
+document.getElementById('loadingScreen').classList.remove('hidden');
+document.getElementById('loadingScreen').style.display='flex';
+// Safety net: always proceed after 6 seconds even if DB is slow/unreachable
+const safetyTimer = setTimeout(()=>{
+document.getElementById('loadingScreen').classList.add('hidden');
+document.getElementById('loginScreen').style.display='flex'; document.getElementById('loginScreen').classList.remove('hidden');
+toast('Database connection slow — you can still log in and view the portal.', true);
+}, 6000);
+let ok = false;
+try {
+ok = await Promise.race([
+loadAllData(),
+new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),5000))
+]);
+} catch(e) {
+console.warn('DB load issue:', e.message);
+}
+clearTimeout(safetyTimer);
+document.getElementById('loadingScreen').classList.add('hidden');
+if(!ok){
+toast('Could not connect to database. Make sure you ran the SQL setup in Supabase!', true);
+}
+// Apply logo if saved
+const logoSrc = settings['logo_src']||'';
+if(logoSrc){ applyLogo(logoSrc); }
+// Apply motto
+const motto = settings['motto'] || '"Swing hard, shine bright, diva style."';
+document.getElementById('heroMotto').textContent = motto;
+// Init login dropdown
+const sel=document.getElementById('parentPlayerSelect');
+PLAYERS.forEach(p=>{
+const o=document.createElement('option');
+o.value=p.num; o.textContent=`#${p.num} ${p.name}`;
+sel.appendChild(o);
+});
+document.getElementById('loginScreen').style.display='flex'; document.getElementById('loginScreen').classList.remove('hidden');
+}
+// ══════════════════════════════════════════════════════
+// LOGIN
+// ══════════════════════════════════════════════════════
+function setLoginTab(tab){
+document.querySelectorAll('.ltab').forEach((b,i)=>b.classList.toggle('active',(tab==='parent'&&i===0)||(tab==='admin'&&i===1)));
+document.getElementById('parentTab').style.display=tab==='parent'?'':'none';
+document.getElementById('adminTab').style.display=tab==='admin'?'':'none';
+}
+function doLogin(){
+const err=document.getElementById('loginError');
+err.style.display='none';
+const isAdmin=document.getElementById('adminTab').style.display!=='none';
+const teamPw=settings['team_password']||'divas2026';
+if(isAdmin){
+const u=document.getElementById('adminUser').value.trim();
+const p=document.getElementById('adminPass').value.trim();
+const match=adminAccts.find(a=>a.username===u&&a.password===p);
+if(!match){err.style.display='block';return;}
+currentUser={type:'admin',name:u};
+} else {
+const pnum=document.getElementById('parentPlayerSelect').value;
+const pw=document.getElementById('parentPassword').value.trim();
+if(!pnum){err.textContent='Please select a player.';err.style.display='block';return;}
+if(pw!==teamPw){err.textContent='Incorrect team password.';err.style.display='block';return;}
+const p=PLAYERS.find(x=>x.num==pnum);
+currentUser={type:'parent',playerNum:+pnum,name:p.name};
+}
+document.getElementById('loginScreen').style.display='none'; document.getElementById('loginScreen').classList.add('hidden');
+initApp();
+}
+function guestLogin(){currentUser=null;document.getElementById('loginScreen').style.display='none'; document.getElementById('loginScreen').classList.add('hidden');initApp();}
+function logout(){currentUser=null;location.reload();}
+// ══════════════════════════════════════════════════════
+// APP INIT
+// ══════════════════════════════════════════════════════
+function initApp(){
+const isAdmin=currentUser?.type==='admin';
+const name=currentUser?(currentUser.type==='admin'?currentUser.name+' ⚡':currentUser.name.split(' ')[0]):'Guest';
+document.getElementById('userPillName').textContent=name;
+['adminHomeActions','addGameBtn2','gcImportBtn2','addSchedBtn','addStandingsBtn','addCoachBtn','addPhotoBtn','logoUploadArea','addPlayerBtn'].forEach(id=>{
+const el=document.getElementById(id);
+if(el)el.style.display=isAdmin?'':'none';
+});
+// Re-apply logo, motto, and record for ALL users on every login
+const logoSrc=settings['logo_src']||'';
+if(logoSrc) applyLogo(logoSrc);
+const motto=settings['motto']||'"Swing hard, shine bright, diva style."';
+document.getElementById('heroMotto').textContent=motto;
+renderAll();
+renderLive(); // update nav live badge
+showPage('home');
+// Subscribe to real-time updates
+if(db) db.channel('portal-changes')
+.on('postgres_changes',{event:'*',schema:'public'},(payload)=>{
+refreshData();
+})
+.subscribe();
+}
+async function refreshData(){
+await loadAllData();
+renderAll();
+const pg=document.querySelector('.page.active');
+if(pg){
+const id=pg.id.replace('page-','');
+if(id==='stats')renderStats();
+if(id==='schedule')renderSchedulePage();
+if(id==='standings')renderStandingsPage();
+if(id==='spotlight')renderSpotlight();
+if(id==='coaches')renderCoaches();
+if(id==='sponsors')renderSponsors();
+if(id==='photos')renderPhotos();
+}
+}
+// ══════════════════════════════════════════════════════
+// PAGES
+// ══════════════════════════════════════════════════════
+function showPage(pg){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+document.getElementById('page-'+pg).classList.add('active');
+const map=['home','stats','schedule','standings','spotlight','coaches','sponsors','photos','live'];
+const idx=map.indexOf(pg);
+if(idx>=0)document.querySelectorAll('.nav-link')[idx].classList.add('active');
+if(pg==='stats')renderStats();
+if(pg==='schedule')renderSchedulePage();
+if(pg==='standings')renderStandingsPage();
+if(pg==='spotlight')renderSpotlight();
+if(pg==='coaches')renderCoaches();
+if(pg==='sponsors')renderSponsors();
+if(pg==='photos')renderPhotos();
+if(pg==='live')renderLive();
+window.scrollTo(0,0);
+}
+// ══════════════════════════════════════════════════════
+// COMPUTED STATS
+// ══════════════════════════════════════════════════════
+function playerTotals(num){
+const t={ab:0,h:0,_2b:0,_3b:0,hr:0,rbi:0,r:0,bb:0,so:0,sb:0,po:0,a:0,e:0,gp:0,ip:0,k:0,wk:0,er:0,ha:0,positions:[]};
+for(const g of games){
+const s=g.stats?.[num];if(!s)continue;t.gp++;
+t.ab+=+s.ab||0;t.h+=+s.h||0;t._2b+=(+s['_2b']||+s['2b']||0);t._3b+=(+s['_3b']||+s['3b']||0);
+t.hr+=+s.hr||0;t.rbi+=+s.rbi||0;t.r+=+s.r||0;t.bb+=+s.bb||0;
+t.so+=+s.so||0;t.sb+=+s.sb||0;t.po+=+s.po||0;t.a+=+s.a||0;t.e+=+s.e||0;
+t.ip+=+s.ip||0;t.k+=+s.k||0;t.wk+=+s.wk||0;t.er+=+s.er||0;t.ha+=+s.ha||0;
+if(s.pos&&!t.positions.includes(s.pos))t.positions.push(s.pos);
+}
+t.avg=t.ab>0?fmt3(t.h/t.ab):'.000';
+t.obp=(t.ab+t.bb)>0?fmt3((t.h+t.bb)/(t.ab+t.bb)):'.000';
+const tb=(t.h-t._2b-t._3b-t.hr)+t._2b*2+t._3b*3+t.hr*4;
+t.slg=t.ab>0?fmt3(tb/t.ab):'.000';
+t.fpct=(t.po+t.a+t.e)>0?fmt3((t.po+t.a)/(t.po+t.a+t.e)):'1.000';
+t.era=t.ip>0?((t.er/t.ip)*6).toFixed(2):'0.00';
+t.whip=t.ip>0?((t.wk+t.ha)/t.ip).toFixed(2):'0.00';
+return t;
+}
+function fmt3(v){return v.toFixed(3).replace(/^0/,'');}
+function teamRecord(){let w=0,l=0;games.forEach(g=>{if(g.our_score>g.their_score)w++;else if(g.our_score!=null)l++;});return{w,l,gp:games.length};}
+// ══════════════════════════════════════════════════════
+// HOME
+// ══════════════════════════════════════════════════════
+function parseGameDate(dateStr, timeStr){
+  // Handles "April 5, 2026", "2026-04-05", etc. + optional "6:00 PM"
+  if(!dateStr) return new Date(9999,0,1);
+  let d = new Date(dateStr);
+  if(isNaN(d)) return new Date(9999,0,1);
+  if(timeStr){
+    // Parse "6:00 PM" or "18:00" and apply to date
+    const t12 = timeStr.match(/(\d+):(\d+)\s*(AM|PM)/i);
+    const t24 = timeStr.match(/^(\d{1,2}):(\d{2})$/);
+    if(t12){
+      let h=parseInt(t12[1]), m=parseInt(t12[2]), ampm=t12[3].toUpperCase();
+      if(ampm==='PM' && h!==12) h+=12;
+      if(ampm==='AM' && h===12) h=0;
+      d.setHours(h, m, 0, 0);
+    } else if(t24){
+      d.setHours(parseInt(t24[1]), parseInt(t24[2]), 0, 0);
+    }
+  }
+  return d;
+}
+function renderHome(){
+const {w,l,gp}=teamRecord();
+document.getElementById('recVal').textContent=`${w}–${l}`;
+let tH=0,tAB=0,tRBI=0,tR=0;
+PLAYERS.forEach(p=>{const t=playerTotals(p.num);tH+=t.h;tAB+=t.ab;tRBI+=t.rbi;tR+=t.r;});
+document.getElementById('homeSummary').innerHTML=`
+<div class="stat-chip"><div class="sc-val">${gp}</div><div class="sc-lbl">Games · Spring 2026</div></div>
+<div class="stat-chip"><div class="sc-val">${w}–${l}</div><div class="sc-lbl">Record</div></div>
+<div class="stat-chip"><div class="sc-val">${tAB>0?fmt3(tH/tAB):'.000'}</div><div class="sc-lbl">Team AVG</div></div>
+<div class="stat-chip"><div class="sc-val">${tR}</div><div class="sc-lbl">Runs</div></div>
+<div class="stat-chip"><div class="sc-val">${tRBI}</div><div class="sc-lbl">RBIs</div></div>
+<div class="stat-chip"><div class="sc-val">${tH}</div><div class="sc-lbl">Hits</div></div>
+`;
+// Sort played games newest first
+const sortedGames=[...games].sort((a,b)=>parseGameDate(b.date,b.time)-parseGameDate(a.date,a.time));
+const recent=sortedGames.slice(0,3);
+document.getElementById('recentGames').innerHTML=recent.length?recent.map(g=>gameRowHtml(g)).join(''):'<p style="color:var(--muted);font-size:.9rem;">No games recorded yet.</p>';
+// Find true next upcoming game — sort by date ascending, pick the soonest
+const today=new Date(); today.setHours(0,0,0,0);
+const upcoming=[...schedule]
+  .filter(s=>!s.played)
+  .sort((a,b)=>parseGameDate(a.date,a.time)-parseGameDate(b.date,b.time));
+const next=upcoming[0];
+document.getElementById('nextGame').innerHTML=next?`
+<div class="game-row">
+<div class="game-date">${next.date}<small>${next.time||''}</small></div>
+<div class="game-vs"><div class="game-opp">vs. ${next.opponent}</div><div class="game-loc">📍 ${next.location||'TBD'}</div></div>
+<div class="game-score upcoming">Upcoming</div>
+<span class="result-badge rb-u">Scheduled</span>
+${next.home_away==='away'
+  ?'<span style="background:rgba(192,132,252,.12);border:1px solid rgba(192,132,252,.3);border-radius:100px;padding:.2rem .7rem;font-size:.68rem;font-weight:800;color:var(--lavender);">✈️ AWAY</span>'
+  :'<span style="background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.25);border-radius:100px;padding:.2rem .7rem;font-size:.68rem;font-weight:800;color:var(--green);">🏠 HOME</span>'}
+</div>`:'<p style="color:var(--muted);font-size:.9rem;">No upcoming games scheduled.</p>';
+}
+function gameRowHtml(g){
+const w=g.our_score>g.their_score;
+const isAdmin=currentUser?.type==='admin';
+const hasBS=g.has_boxscore||settings[`boxscore_${g.id}`];
+return `<div class="game-row">
+<div class="game-date">${g.date}</div>
+<div class="game-vs"><div class="game-opp">vs. ${g.opponent}</div><div class="game-loc">📍 ${g.location||''}</div></div>
+<div class="game-score ${w?'win':'loss'}">${g.our_score}–${g.their_score}</div>
+<span class="result-badge ${w?'rb-w':'rb-l'}">${w?'WIN':'LOSS'}</span>
+${hasBS?`<button onclick="viewBoxScore(${g.id})" style="background:rgba(192,132,252,.12);border:1px solid rgba(192,132,252,.3);border-radius:8px;padding:.25rem .65rem;font-size:.7rem;font-weight:700;color:var(--lavender);cursor:pointer;">📋 Box Score</button>`:''}
+${isAdmin?`<div style="margin-left:auto;display:flex;gap:.4rem;">
+  <button class="edit-icon-btn pencil" onclick="openEditScoreModal(${g.id})" title="Edit score">✏️</button>
+  <button class="btn-sm" onclick="openUploadBoxScore(${g.id})" style="font-size:.7rem;padding:.25rem .6rem;">📸 ${hasBS?'Update':'Add'} Box Score</button>
+  <button class="edit-icon-btn trash" onclick="removeGame(${g.id})" title="Delete game">🗑</button>
+</div>`:''}
+</div>`;
+}
+async function removeGame(id){
+  if(!confirm('Delete this game and all its stats?'))return;
+  await dbDelete('games',id);
+  games=games.filter(g=>g.id!==id);
+  renderAll();
+  toast('Game deleted.');
+}
+// ══════════════════════════════════════════════════════
+// STATS
+// ══════════════════════════════════════════════════════
+const BATTING_COLS=[
+{k:'gp',l:'GP'},{k:'ab',l:'AB'},{k:'h',l:'H'},
+{k:'avg',l:'AVG',hi:true},{k:'obp',l:'OBP'},{k:'slg',l:'SLG'},
+{k:'_2b',l:'2B'},{k:'_3b',l:'3B'},{k:'hr',l:'HR'},
+{k:'rbi',l:'RBI'},{k:'r',l:'R'},{k:'bb',l:'BB'},{k:'so',l:'SO'},{k:'sb',l:'SB'}
+];
+const FIELDING_COLS=[{k:'gp',l:'GP'},{k:'po',l:'PO'},{k:'a',l:'A'},{k:'e',l:'E'},{k:'fpct',l:'FPCT',hi:true}];
+const PITCHING_COLS=[{k:'gp',l:'GP'},{k:'ip',l:'IP'},{k:'k',l:'K'},{k:'wk',l:'BB'},{k:'ha',l:'H'},{k:'er',l:'ER'},{k:'era',l:'ERA',hi:true},{k:'whip',l:'WHIP'}];
+function getCols(){return currentView==='batting'?BATTING_COLS:currentView==='fielding'?FIELDING_COLS:PITCHING_COLS;}
+function renderStats(){
+let tH=0,tAB=0,tRBI=0,tR=0;
+PLAYERS.forEach(p=>{const t=playerTotals(p.num);tH+=t.h;tAB+=t.ab;tRBI+=t.rbi;tR+=t.r;});
+const {w,l,gp}=teamRecord();
+const {w:rw,l:rl}=teamRecord();
+const statsRecEl=document.getElementById('statsRecVal');
+if(statsRecEl)statsRecEl.textContent=rw+'\u2013'+rl;
+document.getElementById('statsSummary').innerHTML=`
+<div class="stat-chip"><div class="sc-val">${gp}</div><div class="sc-lbl">Games</div></div>
+<div class="stat-chip"><div class="sc-val">${w}–${l}</div><div class="sc-lbl">Record</div></div>
+<div class="stat-chip"><div class="sc-val">${tAB>0?fmt3(tH/tAB):'.000'}</div><div class="sc-lbl">Team AVG</div></div>
+<div class="stat-chip"><div class="sc-val">${tH}</div><div class="sc-lbl">Hits</div></div>
+<div class="stat-chip"><div class="sc-val">${tRBI}</div><div class="sc-lbl">RBIs</div></div>
+<div class="stat-chip"><div class="sc-val">${tR}</div><div class="sc-lbl">Runs</div></div>
+`;
+const cols=getCols();
+const myNum=currentUser?.type==='parent'?currentUser.playerNum:null;
+document.getElementById('statViewLabel').textContent=currentView==='batting'?'Batting Stats':currentView==='fielding'?'Fielding Stats':'Pitching Stats';
+document.getElementById('mainHead').innerHTML=`<tr>
+<th onclick="doSort('name')" class="${sortCol==='name'?'sorted':''}">Player ${sortCol==='name'?(sortAsc?'↑':'↓'):'↕'}</th>
+${cols.map(c=>`<th onclick="doSort('${c.k}')" class="${sortCol===c.k?'sorted':''}">${c.l} ${sortCol===c.k?(sortAsc?'↑':'↓'):'↕'}</th>`).join('')}
+</tr>`;
+let rows=PLAYERS.map(p=>({p,t:playerTotals(p.num)}));
+if(sortCol){rows.sort((a,b)=>{
+const va=sortCol==='name'?a.p.name:(parseFloat(a.t[sortCol])||0);
+const vb=sortCol==='name'?b.p.name:(parseFloat(b.t[sortCol])||0);
+return sortCol==='name'?(sortAsc?va.localeCompare(vb):vb.localeCompare(va)):(sortAsc?va-vb:vb-va);
+});}
+document.getElementById('mainBody').innerHTML=rows.map(({p,t})=>{
+const isMe=p.num===myNum;
+const posTag=t.positions.length?`<span class="pos-badge">${t.positions.slice(-1)[0]}</span>`:'';
+const cells=cols.map(c=>{const v=t[c.k]??'-';const cls=c.hi?'avg-cell':(v===0||v==='0'?'zero':'');return`<td class="${cls}">${v}</td>`;}).join('');
+return`<tr class="${isMe?'me-row':''}" onclick="showPlayer(${p.num})">
+<td><div style="display:flex;align-items:center;gap:.6rem;"><div class="jnum">${p.num}</div><span class="pname ${isMe?'me':''}">${p.name}${posTag}</span></div></td>${cells}
+</tr>`;
+}).join('')||`<tr><td colspan="${cols.length+1}" style="text-align:center;padding:2rem;color:var(--muted);">No stats yet. Add games to get started!</td></tr>`;
+}
+function switchStatView(v,el){currentView=v;document.querySelectorAll('.ttab').forEach(t=>t.classList.remove('active'));el.classList.add('active');sortCol=null;renderStats();closePanel();}
+function doSort(col){if(sortCol===col)sortAsc=!sortAsc;else{sortCol=col;sortAsc=false;}renderStats();}
+function showPlayer(num){
+const p=PLAYERS.find(x=>x.num===num);const t=playerTotals(num);selectedPlayer=num;
+const photo=playerPhotos[num];
+const ppJerseyEl=document.getElementById('ppJersey');
+if(photo){
+  ppJerseyEl.style.background='none';ppJerseyEl.style.padding='0';ppJerseyEl.style.overflow='hidden';ppJerseyEl.style.borderRadius='14px';
+  ppJerseyEl.innerHTML=`<img src="${photo}" style="width:64px;height:64px;object-fit:cover;border-radius:12px;" alt="${p.name}">`;
+} else {
+  ppJerseyEl.style.background='';ppJerseyEl.style.padding='';ppJerseyEl.innerHTML=num;
+}
+document.getElementById('ppJersey').textContent=photo?'':num;
+document.getElementById('ppName').textContent=p.name;
+document.getElementById('ppNum').textContent=num;
+document.getElementById('ppPos').textContent=t.positions.length?t.positions.join(', '):'Various';
+document.getElementById('ppStats').innerHTML=[
+{v:t.gp,l:'Games'},{v:t.avg,l:'AVG'},{v:t.obp,l:'OBP'},{v:t.h,l:'Hits'},
+{v:t.rbi,l:'RBI'},{v:t.r,l:'Runs'},{v:t.hr,l:'HR'},{v:t.sb,l:'SB'},
+{v:t.ip,l:'IP'},{v:t.era,l:'ERA'},{v:t.fpct,l:'FPCT'}
+].map(s=>`<div class="pps"><div class="pps-val">${s.v}</div><div class="pps-lbl">${s.l}</div></div>`).join('');
+const gl=games.filter(g=>g.stats?.[num]);
+document.getElementById('ppLogHead').innerHTML=`<tr>
+<th style="text-align:left;">Date</th><th style="text-align:left;">Opponent</th>
+<th>POS</th><th>AB</th><th>H</th><th>RBI</th><th>R</th><th>BB</th><th>SO</th><th>IP</th><th>K</th>
+</tr>`;
+document.getElementById('ppLogBody').innerHTML=gl.length?gl.map(g=>{
+const s=g.stats[num];const res=g.our_score>g.their_score?'<span style="color:var(--green);font-weight:800;">W</span>':'<span style="color:var(--red);font-weight:800;">L</span>';
+return`<tr><td style="text-align:left;white-space:nowrap;">${g.date}</td><td style="text-align:left;">${g.opponent} ${res} ${g.our_score}–${g.their_score}</td>
+<td><span class="pos-badge">${s.pos||'—'}</span></td><td>${s.ab||0}</td><td>${s.h||0}</td>
+<td>${s.rbi||0}</td><td>${s.r||0}</td><td>${s.bb||0}</td><td>${s.so||0}</td>
+<td>${s.ip||0}</td><td>${s.k||0}</td></tr>`;
+}).join(''):`<tr><td colspan="11" style="text-align:center;padding:1.5rem;color:var(--muted);">No games recorded.</td></tr>`;
+const panel=document.getElementById('playerPanel');
+panel.classList.add('open');
+panel.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function closePanel(){document.getElementById('playerPanel').classList.remove('open');selectedPlayer=null;}
+// ══════════════════════════════════════════════════════
+// SCHEDULE
+// ══════════════════════════════════════════════════════
+function renderSchedulePage(){
+const isAdmin=currentUser?.type==='admin';
+const played=games.map(g=>({...g,played:true}));
+const sched=schedule.map(s=>({...s,played:false}));
+const all=[...played,...sched].sort((a,b)=>parseGameDate(a.date,a.time)-parseGameDate(b.date,b.time));
+document.getElementById('noSchedule').style.display=all.length?'none':'block';
+document.getElementById('scheduleList').innerHTML=all.map(g=>{
+if(g.played){
+const w=g.our_score>g.their_score;
+const hasBS=g.has_boxscore||settings[`boxscore_${g.id}`];
+return`<div class="game-row">
+<div class="game-date">${g.date}</div>
+<div class="game-vs"><div class="game-opp">vs. ${g.opponent}</div><div class="game-loc">📍 ${g.location||'—'}</div></div>
+<div class="game-score ${w?'win':'loss'}">${g.our_score}–${g.their_score}</div>
+<span class="result-badge ${w?'rb-w':'rb-l'}">${w?'WIN':'LOSS'}</span>
+${hasBS?`<button onclick="viewBoxScore(${g.id})" style="background:rgba(192,132,252,.12);border:1px solid rgba(192,132,252,.3);border-radius:8px;padding:.25rem .65rem;font-size:.7rem;font-weight:700;color:var(--lavender);cursor:pointer;">📋 Box Score</button>`:''}
+${isAdmin?`<div style="margin-left:auto;display:flex;gap:.4rem;align-items:center;">
+  <button class="edit-icon-btn pencil" onclick="openEditScoreModal(${g.id})" title="Edit score">✏️</button>
+  <button class="btn-sm" onclick="openUploadBoxScore(${g.id})" style="font-size:.7rem;padding:.25rem .6rem;">📸 ${hasBS?'Update':'Add'} Box Score</button>
+  <button class="edit-icon-btn trash" onclick="removeGame(${g.id})" title="Delete">🗑</button>
+</div>`:''}
+</div>`;
+}
+return`<div class="game-row">
+<div class="game-date">${g.date}<small>${g.time||''}</small></div>
+<div class="game-vs"><div class="game-opp">vs. ${g.opponent||'TBD'}</div><div class="game-loc">📍 ${g.location||'TBD'}</div></div>
+<div class="game-score upcoming">Upcoming</div>
+<span class="result-badge rb-u">Scheduled</span>
+${g.home_away==='away'
+  ?'<span style="background:rgba(192,132,252,.12);border:1px solid rgba(192,132,252,.3);border-radius:100px;padding:.2rem .7rem;font-size:.68rem;font-weight:800;color:var(--lavender);">✈️ AWAY</span>'
+  :'<span style="background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.25);border-radius:100px;padding:.2rem .7rem;font-size:.68rem;font-weight:800;color:var(--green);">🏠 HOME</span>'}
+${isAdmin?`<div style="margin-left:auto;display:flex;gap:.4rem;align-items:center;">
+  <button class="btn-sm green" onclick="openQuickScoreModal(${g.id})" style="font-size:.72rem;padding:.3rem .75rem;">⚾ Enter Score</button>
+  <button class="edit-icon-btn pencil" onclick="openEditScheduleModal(${g.id})" title="Edit">✏️</button>
+  <button class="edit-icon-btn trash" onclick="removeSchedule(${g.id})" title="Delete">🗑</button>
+</div>`:''}
+</div>`;
+}).join('');
+}
+function openEditScheduleModal(id){
+  const g=schedule.find(s=>s.id===id);if(!g)return;
+  let m=document.getElementById('editSchedModal');
+  if(!m){
+    m=document.createElement('div');m.id='editSchedModal';m.className='overlay';
+    m.innerHTML=`<div class="modal" style="max-width:480px;">
+      <h2>✏️ Edit Scheduled Game</h2>
+      <div class="modal-grid">
+        <div class="fg"><label>Date</label><input type="date" id="esDate" style="color-scheme:dark;"></div>
+        <div class="fg"><label>Time</label><input type="time" id="esTime" style="color-scheme:dark;"></div>
+        <div class="fg"><label>Opponent</label><input type="text" id="esOpp"></div>
+        <div class="fg"><label>Location</label><input type="text" id="esLoc"></div>
+        <div class="fg" style="grid-column:1/-1;">
+          <label>Home or Away?</label>
+          <div style="display:flex;gap:.5rem;margin-top:.25rem;">
+            <button type="button" id="esHomeBtn" onclick="setEditHomeAway('home')" style="flex:1;padding:.6rem;border-radius:10px;border:1.5px solid var(--green);background:rgba(52,211,153,.15);color:var(--green);font-family:'DM Sans',sans-serif;font-weight:700;font-size:.88rem;cursor:pointer;">🏠 Home</button>
+            <button type="button" id="esAwayBtn" onclick="setEditHomeAway('away')" style="flex:1;padding:.6rem;border-radius:10px;border:1.5px solid var(--border);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:700;font-size:.88rem;cursor:pointer;">✈️ Away</button>
+          </div>
+          <input type="hidden" id="esHomeAway" value="home">
+        </div>
+        <div class="fg" style="grid-column:1/-1;"><label>Notes</label><input type="text" id="esNotes"></div>
+      </div>
+      <input type="hidden" id="esId">
+      <div class="modal-actions">
+        <button class="btn-sm" onclick="closeModal('editSchedModal')">Cancel</button>
+        <button class="btn-sm pink" onclick="saveEditSchedule()">Save ✓</button>
+      </div>
+    </div>`;
+    m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');});
+    document.body.appendChild(m);
+  }
+  // Convert stored date string to YYYY-MM-DD for date input
+  document.getElementById('esDate').value=toDateInputVal(g.date)||'';
+  // Convert stored time to HH:MM for time input
+  document.getElementById('esTime').value=toTimeInputVal(g.time)||'';
+  document.getElementById('esOpp').value=g.opponent||'';
+  document.getElementById('esLoc').value=g.location||'';
+  document.getElementById('esNotes').value=g.notes||'';
+  document.getElementById('esId').value=g.id;
+  setEditHomeAway(g.home_away||'home');
+  m.classList.add('open');
+}
+function setEditHomeAway(val){
+  document.getElementById('esHomeAway').value=val;
+  const hb=document.getElementById('esHomeBtn');
+  const ab=document.getElementById('esAwayBtn');
+  if(!hb||!ab)return;
+  if(val==='home'){
+    hb.style.borderColor='var(--green)';hb.style.background='rgba(52,211,153,.15)';hb.style.color='var(--green)';
+    ab.style.borderColor='var(--border)';ab.style.background='transparent';ab.style.color='var(--muted)';
+  } else {
+    ab.style.borderColor='var(--lavender)';ab.style.background='rgba(192,132,252,.15)';ab.style.color='var(--lavender)';
+    hb.style.borderColor='var(--border)';hb.style.background='transparent';hb.style.color='var(--muted)';
+  }
+}
+async function saveEditSchedule(){
+  const id=parseInt(document.getElementById('esId').value);
+  const rawDate=document.getElementById('esDate').value;
+  const rawTime=document.getElementById('esTime').value;
+  const updates={
+    date:rawDate?formatDateDisplay(rawDate):document.getElementById('esDate').value,
+    time:rawTime?formatTimeDisplay(rawTime):document.getElementById('esTime').value,
+    opponent:document.getElementById('esOpp').value.trim(),
+    location:document.getElementById('esLoc').value.trim(),
+    notes:document.getElementById('esNotes').value.trim(),
+    home_away:document.getElementById('esHomeAway').value
+  };
+  setSyncing('Saving…');
+  await db.from('schedule').update(updates).eq('id',id);
+  const s=schedule.find(x=>x.id===id);if(s)Object.assign(s,updates);
+  setSynced();closeModal('editSchedModal');renderSchedulePage();
+  toast('Game updated! ✓');
+}
+// ══════════════════════════════════════════════════════
+// STANDINGS
+// ══════════════════════════════════════════════════════
+function renderStandingsPage(){
+const isAdmin=currentUser?.type==='admin';
+const {w,l}=teamRecord();
+// Calculate runs scored/against from actual game results
+let rs=0,ra=0;
+games.forEach(g=>{rs+=+g.our_score||0;ra+=+g.their_score||0;});
+let all=[...standings];
+const ddIdx=all.findIndex(t=>t.name==='Diamond Divas');
+if(ddIdx>=0)all[ddIdx]={...all[ddIdx],wins:w,losses:l,runs_scored:rs,runs_against:ra};
+else all.push({name:'Diamond Divas',wins:w,losses:l,ties:0,runs_scored:rs,runs_against:ra,isDivas:true});
+all.sort((a,b)=>(b.wins/(b.wins+b.losses||1))-(a.wins/(a.wins+a.losses||1)));
+document.getElementById('noStandings').style.display=all.length?'none':'block';
+document.getElementById('standingsBody').innerHTML=all.map((t,i)=>{
+const pct=((t.wins+(t.ties||0)/2)/((t.wins+t.losses+(t.ties||0))||1)).toFixed(3).replace(/^0/,'');
+const isDivas=t.name==='Diamond Divas';
+return`<tr ${isDivas?'style="background:rgba(255,45,120,.06);"':''}>
+<td><span style="font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:${i<3?'var(--gold)':'var(--muted)'};">${i+1}</span></td>
+<td style="text-align:left;font-weight:${isDivas?'800':'600'};color:${isDivas?'var(--gold)':'inherit'};">${isDivas?'💎 ':''}${t.name}</td>
+<td style="color:var(--green);font-weight:700;">${t.wins}</td>
+<td style="color:var(--red);">${t.losses}</td>
+<td>${t.ties||0}</td><td class="avg-cell">${pct}</td>
+<td>${t.runs_scored||0}</td><td>${t.runs_against||0}</td>
+${isAdmin&&!isDivas?`<td><button class="edit-icon-btn pencil" onclick="openEditStandingsModal('${t.name}',${t.wins},${t.losses},${t.ties||0},${t.runs_scored||0},${t.runs_against||0})" title="Edit">✏️</button> <button class="edit-icon-btn trash" onclick="removeStanding('${t.name}')" title="Remove">🗑</button></td>`:`<td></td>`}
+</tr>`;
+}).join('');
+}
+function openEditStandingsModal(name,w,l,t,rs,ra){
+  document.getElementById('stTeam').value=name;
+  document.getElementById('stW').value=w;
+  document.getElementById('stL').value=l;
+  document.getElementById('stT').value=t;
+  document.getElementById('stRS').value=rs;
+  document.getElementById('stRA').value=ra;
+  openModal('standingsModalOverlay');
+}
+async function removeStanding(name){
+  if(!confirm(`Remove ${name} from standings?`))return;
+  const found=standings.find(s=>s.name===name);
+  if(found){await dbDelete('standings',found.id);standings=standings.filter(s=>s.id!==found.id);}
+  renderStandingsPage();
+  toast('Team removed.');
+}
+// ══════════════════════════════════════════════════════
+// ROSTER
+// ══════════════════════════════════════════════════════
+function renderSpotlight(){
+const myNum=currentUser?.type==='parent'?currentUser.playerNum:null;
+const isAdmin=currentUser?.type==='admin';
+const grid=document.getElementById('spotlightGrid');
+grid.innerHTML=PLAYERS.map((p,idx)=>{
+const t=playerTotals(p.num);const isMe=p.num===myNum;
+const photo=playerPhotos[p.num];
+const avatarHtml=photo
+  ?`<img src="${photo}" class="player-avatar-img" alt="${p.name}">`
+  :`<div class="player-avatar-placeholder">${p.num}</div>`;
+const adminTools=isAdmin?`
+  <div class="card-edit-overlay">
+    <button class="edit-icon-btn pencil" onclick="event.stopPropagation();openEditPlayerModal(${p.num})" title="Edit player">✏️</button>
+  </div>
+  <div style="position:absolute;top:6px;right:6px;opacity:0;transition:opacity .2s;" class="drag-handle-wrap">
+    <span class="drag-handle" title="Drag to reorder">⠿</span>
+  </div>
+  <label class="avatar-upload-btn" title="Upload photo" onclick="event.stopPropagation()">📷<input type="file" accept="image/*" style="display:none;" onchange="uploadPlayerPhoto(event,${p.num})"></label>`
+  :'';
+return`<div class="spotlight-card ${isMe?'me-card':''} ${isAdmin?'draggable':''}" 
+  data-num="${p.num}" data-idx="${idx}"
+  onclick="if(!event.target.closest('button')&&!event.target.closest('label')&&!event.target.closest('.drag-handle'))showPage('stats'),setTimeout(()=>showPlayer(${p.num}),150)"
+  ${isAdmin?`draggable="true" ondragstart="playerDragStart(event,${idx})" ondragover="playerDragOver(event)" ondrop="playerDrop(event,${idx})" ondragend="playerDragEnd(event)"`:''}
+  style="position:relative;">
+<div class="player-avatar-wrap">${avatarHtml}${isAdmin?`<label class="avatar-upload-btn" title="Upload photo" onclick="event.stopPropagation()">📷<input type="file" accept="image/*" style="display:none;" onchange="uploadPlayerPhoto(event,${p.num})"></label>`:''}</div>
+${isAdmin?`<div class="card-edit-overlay"><button class="edit-icon-btn pencil" onclick="event.stopPropagation();openEditPlayerModal(${p.num})" title="Edit">✏️</button></div>`:''}
+${isAdmin?`<div style="position:absolute;top:8px;right:8px;cursor:grab;color:var(--muted);font-size:1.1rem;opacity:0;transition:opacity .2s;" class="drag-handle-spot">⠿</div>`:''}
+<div class="sp-name">${p.name}${isMe?' ⭐':''}</div>
+<div class="sp-num">#${p.num} · ${t.positions.length?t.positions.slice(-1)[0]:'Various'}</div>
+<div class="sp-stats-row">
+<div class="sp-stat"><div class="sp-stat-val">${t.avg}</div><div class="sp-stat-lbl">AVG</div></div>
+<div class="sp-stat"><div class="sp-stat-val">${t.rbi}</div><div class="sp-stat-lbl">RBI</div></div>
+<div class="sp-stat"><div class="sp-stat-val">${t.gp}</div><div class="sp-stat-lbl">GP</div></div>
+</div>
+</div>`;
+}).join('');
+
+// Show drag handles on hover for admin
+if(isAdmin){
+  grid.querySelectorAll('.spotlight-card').forEach(card=>{
+    const handle=card.querySelector('.drag-handle-spot');
+    if(handle){
+      card.addEventListener('mouseenter',()=>handle.style.opacity='1');
+      card.addEventListener('mouseleave',()=>handle.style.opacity='0');
+    }
+  });
+}
+}
+
+// ── Player drag-drop reorder ──
+let playerDragIdx=null;
+function playerDragStart(e,idx){playerDragIdx=idx;setTimeout(()=>e.target.classList.add('dragging'),0);}
+function playerDragEnd(e){e.target.classList.remove('dragging');playerDragIdx=null;document.querySelectorAll('.spotlight-card').forEach(c=>c.style.outline='');}
+function playerDragOver(e){e.preventDefault();e.currentTarget.style.outline='2px solid var(--pink)';}
+function playerDrop(e,toIdx){
+  e.preventDefault();
+  e.currentTarget.style.outline='';
+  if(playerDragIdx===null||playerDragIdx===toIdx)return;
+  const moved=PLAYERS.splice(playerDragIdx,1)[0];
+  PLAYERS.splice(toIdx,0,moved);
+  playerOrder=PLAYERS.map(p=>p.num);
+  setSetting('player_order',JSON.stringify(playerOrder));
+  renderSpotlight();
+  toast('Roster order saved! ⠿');
+}
+
+// ── Edit player modal ──
+function openAddPlayerModal(){
+  let m=document.getElementById('addPlayerModal');
+  if(!m){
+    m=document.createElement('div');
+    m.id='addPlayerModal';
+    m.className='overlay';
+    m.innerHTML=`<div class="modal" style="max-width:400px;">
+      <h2>➕ Add Player</h2>
+      <div class="fg" style="margin-bottom:1rem;"><label>First Name</label><input type="text" id="apFirst" placeholder="e.g. Sophia"></div>
+      <div class="fg" style="margin-bottom:1rem;"><label>Last Name</label><input type="text" id="apLast" placeholder="e.g. Martinez"></div>
+      <div class="fg" style="margin-bottom:1.5rem;"><label>Jersey Number</label><input type="number" id="apNum" min="0" max="99" placeholder="e.g. 11"></div>
+      <div class="modal-actions">
+        <button class="btn-sm" onclick="closeModal('addPlayerModal')">Cancel</button>
+        <button class="btn-sm pink" onclick="saveAddPlayer()">Add to Roster ✓</button>
+      </div>
+    </div>`;
+    m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');});
+    document.body.appendChild(m);
+  }
+  document.getElementById('apFirst').value='';
+  document.getElementById('apLast').value='';
+  document.getElementById('apNum').value='';
+  m.classList.add('open');
+}
+
+async function saveAddPlayer(){
+  const first=document.getElementById('apFirst').value.trim();
+  const last=document.getElementById('apLast').value.trim();
+  const num=parseInt(document.getElementById('apNum').value);
+  if(!first){toast('Please enter a first name.',true);return;}
+  if(!num||isNaN(num)){toast('Please enter a jersey number.',true);return;}
+  if(PLAYERS.find(p=>p.num===num)){toast(`#${num} is already on the roster.`,true);return;}
+  const name=(first+' '+last).trim();
+  const newPlayer={num,name,added:true};
+  PLAYERS.push(newPlayer);
+  playerOrder.push(num);
+  await setSetting(`player_added_${num}`,JSON.stringify({num,name}));
+  await setSetting('player_order',JSON.stringify(playerOrder));
+  // Clear any deleted flag if re-adding
+  await setSetting(`player_deleted_${num}`,'0');
+  closeModal('addPlayerModal');
+  renderSpotlight();
+  toast(`${name} added to roster! 🎉`);
+}
+
+async function deletePlayer(num){
+  const p=PLAYERS.find(x=>x.num===num);
+  if(!p)return;
+  if(!confirm(`Remove ${p.name} from the roster? Their stats will be kept but they won't appear on the roster.`))return;
+  PLAYERS=PLAYERS.filter(x=>x.num!==num);
+  playerOrder=playerOrder.filter(n=>n!==num);
+  await setSetting(`player_deleted_${num}`,'1');
+  await setSetting('player_order',JSON.stringify(playerOrder));
+  closeModal('editPlayerModal');
+  renderSpotlight();
+  toast(`${p.name} removed from roster.`);
+}
+
+function openEditPlayerModal(num){
+  const p=PLAYERS.find(x=>x.num===num);
+  if(!p)return;
+  let m=document.getElementById('editPlayerModal');
+  if(!m){
+    m=document.createElement('div');
+    m.id='editPlayerModal';
+    m.className='overlay';
+    m.innerHTML=`<div class="modal" style="max-width:400px;">
+      <h2>✏️ Edit Player</h2>
+      <div class="fg" style="margin-bottom:1rem;"><label>First Name</label><input type="text" id="epFirst"></div>
+      <div class="fg" style="margin-bottom:1rem;"><label>Last Name</label><input type="text" id="epLast"></div>
+      <div class="fg" style="margin-bottom:1.5rem;"><label>Jersey Number</label><input type="number" id="epNum" min="0" max="99"></div>
+      <input type="hidden" id="epOrigNum">
+      <div class="modal-actions">
+        <button class="btn-sm" style="background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.3);color:var(--red);" onclick="deletePlayer(parseInt(document.getElementById('epOrigNum').value))">🗑 Remove</button>
+        <button class="btn-sm" onclick="closeModal('editPlayerModal')">Cancel</button>
+        <button class="btn-sm pink" onclick="saveEditPlayer()">Save ✓</button>
+      </div>
+    </div>`;
+    m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');});
+    document.body.appendChild(m);
+  }
+  const nameParts=p.name.split(' ');
+  document.getElementById('epFirst').value=nameParts[0]||'';
+  document.getElementById('epLast').value=nameParts.slice(1).join(' ')||'';
+  document.getElementById('epNum').value=p.num;
+  document.getElementById('epOrigNum').value=p.num;
+  m.classList.add('open');
+}
+async function saveEditPlayer(){
+  const origNum=parseInt(document.getElementById('epOrigNum').value);
+  const first=document.getElementById('epFirst').value.trim();
+  const last=document.getElementById('epLast').value.trim();
+  const newNum=parseInt(document.getElementById('epNum').value);
+  if(!first){toast('First name cannot be empty.',true);return;}
+  const p=PLAYERS.find(x=>x.num===origNum);
+  if(!p)return;
+  const newName=(first+' '+last).trim();
+  p.name=newName;
+  if(newNum&&newNum!==origNum) p.num=newNum;
+  // Save overrides to Supabase settings
+  await setSetting('player_name_'+origNum, newName);
+  if(newNum&&newNum!==origNum) await setSetting('player_num_'+origNum, String(newNum));
+  closeModal('editPlayerModal');
+  renderSpotlight();
+  renderStats();
+  toast(`${newName} updated! ✓`);
+}
+
+async function uploadPlayerPhoto(e,num){
+const file=e.target.files[0];if(!file)return;
+const r=new FileReader();
+r.onload=async ev=>{
+  playerPhotos[num]=ev.target.result;
+  await setSetting('player_photo_'+num, ev.target.result);
+  renderSpotlight();
+  toast(`Photo saved for #${num}! 📸`);
+};
+r.readAsDataURL(file);
+}
+// ══════════════════════════════════════════════════════
+// COACHES
+// ══════════════════════════════════════════════════════
+function renderCoaches(){
+const isAdmin=currentUser?.type==='admin';
+const grid=document.getElementById('coachesGrid');
+grid.innerHTML=coaches.map((c,idx)=>{
+const photo=coachPhotos[c.id];
+const avatarHtml=photo
+  ?`<img src="${photo}" class="coach-avatar-img" alt="${c.name}">`
+  :`<div class="coach-avatar-placeholder">${c.emoji||c.name[0]}</div>`;
+const uploadBtn=isAdmin
+  ?`<label class="coach-avatar-upload" title="Upload photo">📷<input type="file" accept="image/*" style="display:none;" onchange="uploadCoachPhoto(event,${c.id})"></label>`
+  :'';
+return`<div class="coach-card ${isAdmin?'draggable':''}" data-id="${c.id}" data-idx="${idx}" style="position:relative;align-items:flex-start;"
+  ${isAdmin?`draggable="true" ondragstart="coachDragStart(event,${idx})" ondragover="coachDragOver(event)" ondrop="coachDrop(event,${idx})" ondragend="coachDragEnd(event)"`:''}>
+${isAdmin?`<div style="position:absolute;top:8px;right:8px;display:flex;gap:4px;">
+  <span style="cursor:grab;color:var(--muted);font-size:1.1rem;" title="Drag to reorder">⠿</span>
+  <button class="edit-icon-btn pencil" onclick="openEditCoachModal(${c.id})" title="Edit coach">✏️</button>
+  <button class="edit-icon-btn trash" onclick="removeCoach(${c.id})" title="Remove coach">🗑</button>
+</div>`:''}
+<div class="coach-avatar-wrap">${avatarHtml}${uploadBtn}</div>
+<div style="flex:1;min-width:0;">
+${c.is_admin?'<div class="admin-pill">⚡ Admin</div>':''}
+<div class="coach-name">${c.name}</div>
+<div class="coach-role">${c.role||''}</div>
+<div class="coach-bio">${c.bio||''}</div>
+</div>
+</div>`;
+}).join('')||'<p style="color:var(--muted);">No coaches added yet.</p>';
+}
+
+// ── Coach drag-drop reorder ──
+let coachDragIdx=null;
+function coachDragStart(e,idx){coachDragIdx=idx;setTimeout(()=>e.target.classList.add('dragging'),0);}
+function coachDragEnd(e){e.target.classList.remove('dragging');coachDragIdx=null;document.querySelectorAll('.coach-card').forEach(c=>c.style.outline='');}
+function coachDragOver(e){e.preventDefault();e.currentTarget.style.outline='2px solid var(--lavender)';}
+async function coachDrop(e,toIdx){
+  e.preventDefault();
+  e.currentTarget.style.outline='';
+  if(coachDragIdx===null||coachDragIdx===toIdx)return;
+  const moved=coaches.splice(coachDragIdx,1)[0];
+  coaches.splice(toIdx,0,moved);
+  // Save new sort_order to Supabase for each coach
+  await Promise.all(coaches.map((c,i)=>db.from('coaches').update({sort_order:i}).eq('id',c.id)));
+  renderCoaches();
+  toast('Coach order saved! ⠿');
+}
+
+// ── Edit coach modal ──
+function openEditCoachModal(id){
+  const c=coaches.find(x=>x.id===id);
+  if(!c)return;
+  let m=document.getElementById('editCoachModal');
+  if(!m){
+    m=document.createElement('div');
+    m.id='editCoachModal';
+    m.className='overlay';
+    m.innerHTML=`<div class="modal" style="max-width:480px;">
+      <h2>✏️ Edit Coach</h2>
+      <div class="modal-grid">
+        <div class="fg"><label>Name</label><input type="text" id="ecName"></div>
+        <div class="fg"><label>Role</label><input type="text" id="ecRole" placeholder="e.g. Head Coach"></div>
+        <div class="fg" style="grid-column:1/-1;"><label>Bio</label><textarea id="ecBio" style="min-height:80px;"></textarea></div>
+        <div class="fg"><label>Emoji</label><input type="text" id="ecEmoji" maxlength="3"></div>
+      </div>
+      <input type="hidden" id="ecId">
+      <div class="modal-actions">
+        <button class="btn-sm" onclick="closeModal('editCoachModal')">Cancel</button>
+        <button class="btn-sm pink" onclick="saveEditCoach()">Save Changes ✓</button>
+      </div>
+    </div>`;
+    m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');});
+    document.body.appendChild(m);
+  }
+  document.getElementById('ecName').value=c.name||'';
+  document.getElementById('ecRole').value=c.role||'';
+  document.getElementById('ecBio').value=c.bio||'';
+  document.getElementById('ecEmoji').value=c.emoji||'⚾';
+  document.getElementById('ecId').value=c.id;
+  m.classList.add('open');
+}
+async function saveEditCoach(){
+  const id=parseInt(document.getElementById('ecId').value);
+  const name=document.getElementById('ecName').value.trim();
+  if(!name){toast('Name cannot be empty.',true);return;}
+  const updates={name,role:document.getElementById('ecRole').value.trim(),bio:document.getElementById('ecBio').value.trim(),emoji:document.getElementById('ecEmoji').value.trim()||'⚾'};
+  setSyncing('Saving…');
+  const res=await db.from('coaches').update(updates).eq('id',id);
+  if(res.error){toast('Save failed.',true);return;}
+  const c=coaches.find(x=>x.id===id);
+  if(c)Object.assign(c,updates);
+  setSynced();
+  closeModal('editCoachModal');
+  renderCoaches();
+  toast(`${name} updated! ✓`);
+}
+
+async function uploadCoachPhoto(e,id){
+const file=e.target.files[0];if(!file)return;
+const r=new FileReader();
+r.onload=async ev=>{
+  coachPhotos[id]=ev.target.result;
+  await setSetting('coach_photo_'+id, ev.target.result);
+  renderCoaches();
+  toast('Coach photo saved! 📸');
+};
+r.readAsDataURL(file);
+}
+async function removeCoach(id){if(!confirm('Remove this coach?'))return;await dbDelete('coaches',id);coaches=coaches.filter(c=>c.id!==id);renderCoaches();}
+// ══════════════════════════════════════════════════════
+// SPONSORS
+// ══════════════════════════════════════════════════════
+function renderSponsors(){
+const isAdmin=currentUser?.type==='admin';
+let html=sponsors.map(s=>{
+  const logo=s.logo_src||settings[`sponsor_logo_${s.id}`]||'';
+  const logoHtml=logo
+    ?`<img src="${logo}" alt="${s.name} logo">`
+    :`<div class="sponsor-logo-placeholder">🏢</div>`;
+  const url=s.website_url||'';
+  const cleanUrl=url.replace(/^https?:\/\//,'').replace(/\/$/,'');
+  return`<div class="sponsor-card">
+  <div class="sponsor-logo">${logoHtml}</div>
+  <div style="font-weight:700;font-size:.95rem;">${s.name}</div>
+  <div class="sl-${s.level||'gold'}">${(s.level||'gold').toUpperCase()} SPONSOR</div>
+  ${s.tagline?`<div style="font-size:.78rem;color:var(--muted);">${s.tagline}</div>`:''}
+  ${url?`<a href="${url.startsWith('http')?url:'https://'+url}" target="_blank" rel="noopener" class="sponsor-link">🌐 ${cleanUrl}</a>`:''}
+  ${isAdmin?`<div style="display:flex;gap:.5rem;margin-top:.5rem;">
+    <button class="btn-sm" onclick="openEditSponsorModal(${s.id})" style="font-size:.72rem;padding:.25rem .6rem;">✏️ Edit</button>
+    <button class="btn-sm" onclick="removeSponsor(${s.id})" style="font-size:.72rem;padding:.25rem .6rem;color:var(--red);">🗑</button>
+  </div>`:''}
+</div>`;
+}).join('');
+if(isAdmin)html+=`<button class="add-photo-btn" style="border-style:dashed;min-height:160px;" onclick="openSponsorModal()"><span style="font-size:2rem;">＋</span>Add Sponsor</button>`;
+document.getElementById('sponsorsGrid').innerHTML=html||'<p style="color:var(--muted);">No sponsors yet.</p>';
+}
+async function removeSponsor(id){await dbDelete('sponsors',id);sponsors=sponsors.filter(s=>s.id!==id);renderSponsors();}
+// ══════════════════════════════════════════════════════
+// PHOTOS
+// ══════════════════════════════════════════════════════
+function renderPhotos(){
+const isAdmin=currentUser?.type==='admin';
+let html=photos.map(p=>`
+<div class="photo-card" style="background:url('${p.src}') center/cover no-repeat;" title="${p.caption||''}">
+${isAdmin?`<button onclick="removePhoto(${p.id})" style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,.7);border:none;color:white;border-radius:6px;padding:3px 7px;cursor:pointer;font-size:.75rem;">✕</button>`:''}
+</div>`).join('');
+if(isAdmin)html+=`<button class="add-photo-btn" onclick="document.getElementById('photoUpload').click()"><span style="font-size:2rem;">📷</span>Add Photo</button>`;
+document.getElementById('photosGrid').innerHTML=html||'<p style="color:var(--muted);">No photos yet.</p>';
+}
+async function uploadPhotos(e){
+for(const file of e.target.files){
+const r=new FileReader();
+await new Promise(res=>{r.onload=async ev=>{
+await dbSet('photos',{src:ev.target.result,caption:file.name});
+res();
+};r.readAsDataURL(file);});
+}
+await loadAllData();renderPhotos();toast('Photos uploaded! 📷');
+}
+async function removePhoto(id){await dbDelete('photos',id);photos=photos.filter(p=>p.id!==id);renderPhotos();}
+// ══════════════════════════════════════════════════════
+// LOGO
+// ══════════════════════════════════════════════════════
+function applyLogo(src){
+document.getElementById('heroLogoImg').src=src;
+document.getElementById('heroLogoImg').classList.add('loaded');
+document.getElementById('logoInitials').style.display='none';
+document.getElementById('navLogoImg').src=src;
+document.getElementById('navLogoImg').classList.add('loaded');
+document.getElementById('navGemEmoji').style.display='none';
+document.getElementById('loginLogoImg').src=src;
+document.getElementById('loginLogoImg').classList.add('loaded');
+document.getElementById('loginLogoEmoji').style.display='none';
+}
+async function uploadLogo(e){
+const file=e.target.files[0];if(!file)return;
+const r=new FileReader();
+r.onload=async ev=>{
+const src=ev.target.result;
+await setSetting('logo_src',src);
+settings['logo_src']=src;
+applyLogo(src);
+toast('Logo uploaded! 💎');
+};
+r.readAsDataURL(file);
+}
+// ══════════════════════════════════════════════════════
+// GAME MODAL
+// ══════════════════════════════════════════════════════
+let _boxScoreData=null;
+function previewBoxScore(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    _boxScoreData=ev.target.result;
+    document.getElementById('boxScoreImg').src=_boxScoreData;
+    document.getElementById('boxScorePreview').style.display='block';
+    document.getElementById('boxScorePrompt').style.display='none';
+    document.getElementById('boxScoreClear').style.display='block';
+    document.getElementById('boxScoreUploadArea').style.borderColor='var(--green)';
+  };
+  reader.readAsDataURL(file);
+}
+function clearBoxScore(){
+  _boxScoreData=null;
+  document.getElementById('boxScoreInput').value='';
+  document.getElementById('boxScoreImg').src='';
+  document.getElementById('boxScorePreview').style.display='none';
+  document.getElementById('boxScorePrompt').style.display='block';
+  document.getElementById('boxScoreClear').style.display='none';
+  document.getElementById('boxScoreUploadArea').style.borderColor='var(--border)';
+}
+function openGameModal(){
+const today=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+document.getElementById('gDate').value=today;
+['gOpp','gLoc','gNotes'].forEach(id=>document.getElementById(id).value='');
+document.getElementById('gOurs').value=0;document.getElementById('gTheirs').value=0;
+clearBoxScore();
+const fields=['ab','h','2b','3b','hr','rbi','r','bb','so','sb','po','a','e','ip','k','wk','er','ha'];
+document.getElementById('statEntryBody').innerHTML=PLAYERS.map(p=>`
+<tr><td class="pcol"><span class="jnum" style="width:22px;height:22px;font-size:.78rem;">${p.num}</span> ${p.name.split(' ')[0]}</td>
+<td><select id="sp_${p.num}_pos">${POSITIONS.map(x=>`<option>${x}</option>`).join('')}</select></td>
+${fields.map(f=>`<td><input type="number" min="0" value="0" id="sp_${p.num}_${f}"></td>`).join('')}
+</tr>`).join('');
+openModal('gameModalOverlay');
+}
+async function saveGame(){
+const date=document.getElementById('gDate').value.trim();
+const opp=document.getElementById('gOpp').value.trim()||'Opponent';
+if(!date){toast('Please enter a date.',true);return;}
+const fields=['ab','h','2b','3b','hr','rbi','r','bb','so','sb','po','a','e','ip','k','wk','er','ha'];
+const stats={};
+PLAYERS.forEach(p=>{
+stats[p.num]={pos:document.getElementById(`sp_${p.num}_pos`).value};
+fields.forEach(f=>stats[p.num][f]=+document.getElementById(`sp_${p.num}_${f}`).value||0);
+});
+// Save box score image to settings separately (too large for games table)
+const gameKey='boxscore_pending';
+if(_boxScoreData){
+  await setSetting(gameKey,_boxScoreData);
+}
+await dbSet('games',{
+date,opponent:opp,
+our_score:+document.getElementById('gOurs').value,
+their_score:+document.getElementById('gTheirs').value,
+location:document.getElementById('gLoc').value.trim(),
+notes:document.getElementById('gNotes').value.trim(),
+has_boxscore:!!_boxScoreData,
+stats,gc_import:false
+});
+// Move box score from pending to game-specific key
+if(_boxScoreData){
+  await loadAllData();
+  const newest=games[0];
+  if(newest){
+    await setSetting(`boxscore_${newest.id}`,_boxScoreData);
+    await setSetting(gameKey,'');
+    settings[`boxscore_${newest.id}`]=_boxScoreData;
+  }
+}
+await loadAllData();
+closeModal('gameModalOverlay');
+renderAll();
+toast('Game saved! ⚾ All members can now see it.');
+}
+// ══════════════════════════════════════════════════════
+// SCHEDULE MODAL
+// ══════════════════════════════════════════════════════
+// ── Date / time helpers ──
+function formatDateDisplay(isoDate){
+  // "2026-04-05" → "April 5, 2026"
+  if(!isoDate)return '';
+  const [y,m,d]=isoDate.split('-');
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  return `${months[parseInt(m)-1]} ${parseInt(d)}, ${y}`;
+}
+function formatTimeDisplay(t){
+  // "18:00" → "6:00 PM"
+  if(!t)return '';
+  const [hStr,mStr]=t.split(':');
+  let h=parseInt(hStr),min=mStr||'00';
+  const ampm=h>=12?'PM':'AM';
+  h=h%12||12;
+  return `${h}:${min} ${ampm}`;
+}
+function toDateInputVal(display){
+  // "April 5, 2026" → "2026-04-05"
+  if(!display)return '';
+  if(/^\d{4}-\d{2}-\d{2}$/.test(display))return display;
+  try{
+    const d=new Date(display);
+    if(isNaN(d))return '';
+    return d.toISOString().split('T')[0];
+  }catch(e){return '';}
+}
+function toTimeInputVal(display){
+  // "6:00 PM" → "18:00"
+  if(!display)return '';
+  if(/^\d{2}:\d{2}$/.test(display))return display;
+  const m=display.match(/(\d+):(\d+)\s*(AM|PM)/i);
+  if(!m)return '';
+  let h=parseInt(m[1]),min=m[2],ampm=m[3].toUpperCase();
+  if(ampm==='PM'&&h!==12)h+=12;
+  if(ampm==='AM'&&h===12)h=0;
+  return `${String(h).padStart(2,'0')}:${min}`;
+}
+
+// ── Home/Away toggle ──
+function setHomeAway(val){
+  document.getElementById('sHomeAway').value=val;
+  const hb=document.getElementById('homeBtn');
+  const ab=document.getElementById('awayBtn');
+  if(val==='home'){
+    hb.style.borderColor='var(--green)';hb.style.background='rgba(52,211,153,.15)';hb.style.color='var(--green)';
+    ab.style.borderColor='var(--border)';ab.style.background='transparent';ab.style.color='var(--muted)';
+  } else {
+    ab.style.borderColor='var(--lavender)';ab.style.background='rgba(192,132,252,.15)';ab.style.color='var(--lavender)';
+    hb.style.borderColor='var(--border)';hb.style.background='transparent';hb.style.color='var(--muted)';
+  }
+}
+
+function openScheduleModal(){
+  ['sOpp','sLoc','sNotes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('sDate').value='';
+  document.getElementById('sTime').value='';
+  setHomeAway('home');
+  openModal('schedModalOverlay');
+}
+async function saveSchedule(){
+  const rawDate=document.getElementById('sDate').value;
+  const rawTime=document.getElementById('sTime').value;
+  if(!rawDate){toast('Please pick a date.',true);return;}
+  await dbSet('schedule',{
+    date:formatDateDisplay(rawDate),
+    time:rawTime?formatTimeDisplay(rawTime):'',
+    opponent:document.getElementById('sOpp').value.trim()||'TBD',
+    location:document.getElementById('sLoc').value.trim(),
+    notes:document.getElementById('sNotes').value.trim(),
+    home_away:document.getElementById('sHomeAway').value,
+    played:false
+  });
+  await loadAllData();
+  closeModal('schedModalOverlay');
+  renderSchedulePage();
+  toast('Game added to schedule! 📅');
+}
+// ══════════════════════════════════════════════════════
+// BOX SCORE AI SCANNER
+// ══════════════════════════════════════════════════════
+function viewBoxScore(gameId){
+  const src=settings[`boxscore_${gameId}`];
+  if(!src){toast('Box score image not found.',true);return;}
+  const g=games.find(x=>x.id===gameId);
+  document.getElementById('boxScoreViewContent').innerHTML=`
+    <p style="color:var(--muted);font-size:.82rem;margin-bottom:.75rem;">${g?g.date+' vs '+g.opponent:''}</p>
+    <img src="${src}" style="max-width:100%;border-radius:10px;box-shadow:0 4px 24px rgba(0,0,0,.4);" alt="Box Score">`;
+  openModal('boxScoreViewModal');
+}
+
+function openUploadBoxScore(gameId){
+  document.getElementById('bsGameId').value=gameId||'';
+  _bsData=null;
+  bsShowStep(1);
+  document.getElementById('bsUploadImg').src='';
+  document.getElementById('bsUploadPreview').style.display='none';
+  document.getElementById('bsUploadPrompt').style.display='block';
+  document.getElementById('bsFileInput').value='';
+  document.getElementById('bsScanBtn').disabled=true;
+  document.getElementById('bsUploadArea').style.borderColor='var(--border)';
+  // Pre-fill date/opponent from existing game if editing
+  if(gameId){
+    const g=games.find(x=>String(x.id)===String(gameId));
+    if(g){
+      document.getElementById('bsDate').value=g.date?toDateInputVal(g.date):'';
+      document.getElementById('bsOpponent').value=g.opponent||'';
+      document.getElementById('bsOurScore').value=g.our_score||0;
+      document.getElementById('bsTheirScore').value=g.their_score||0;
+    }
+  } else {
+    document.getElementById('bsDate').value='';
+    document.getElementById('bsOpponent').value='';
+    document.getElementById('bsOurScore').value=0;
+    document.getElementById('bsTheirScore').value=0;
+  }
+  openModal('boxScoreUploadModal');
+}
+
+function bsShowStep(n){
+  ['bsStep1','bsStep2','bsStep3'].forEach((id,i)=>{
+    document.getElementById(id).style.display=(i+1===n)?'':'none';
+  });
+}
+
+function bsBackToUpload(){
+  bsShowStep(1);
+}
+
+let _bsData=null;
+function previewBsUpload(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    _bsData=ev.target.result;
+    document.getElementById('bsUploadImg').src=_bsData;
+    document.getElementById('bsUploadPreview').style.display='block';
+    document.getElementById('bsUploadPrompt').style.display='none';
+    document.getElementById('bsScanBtn').disabled=false;
+    document.getElementById('bsUploadArea').style.borderColor='var(--green)';
+  };
+  reader.readAsDataURL(file);
+}
+
+async function runAIScan(){
+  if(!_bsData){toast('Please upload an image first.',true);return;}
+  bsShowStep(2);
+  let pct=0;
+  const bar=document.getElementById('bsScanBar');
+  const barTimer=setInterval(()=>{pct=Math.min(pct+(Math.random()*8+2),88);bar.style.width=pct+'%';},300);
+  const msgs=[
+    {icon:'🔍',title:'Scanning image…',sub:'Locating the batting and pitching tables'},
+    {icon:'👤',title:'Reading player names…',sub:'Matching jersey numbers to your roster'},
+    {icon:'📊',title:'Extracting stats…',sub:'Reading AB, H, RBI, IP and more'},
+    {icon:'✅',title:'Almost done…',sub:'Cross-checking totals'},
+  ];
+  let mi=0;
+  const msgTimer=setInterval(()=>{if(mi<msgs.length){const m=msgs[mi++];document.getElementById('bsScanIcon').textContent=m.icon;document.getElementById('bsScanTitle').textContent=m.title;document.getElementById('bsScanSub').textContent=m.sub;}},1800);
+
+  const stopAnim=()=>{clearInterval(barTimer);clearInterval(msgTimer);bar.style.width='100%';};
+
+  try{
+    const b64=_bsData.split(',')[1];
+    const mediaType=_bsData.match(/data:([^;]+);/)[1];
+    const prompt=`You are reading a softball box score image. Extract the Diamond Divas (our team) batting and pitching stats for each player.
+
+Return ONLY valid JSON in this exact format, no other text:
+{
+  "our_score": <number>,
+  "their_score": <number>,
+  "opponent": "<string>",
+  "date": "<string like March 17, 2026>",
+  "players": [
+    {
+      "name": "<first last>",
+      "jersey": <number or null>,
+      "ab": <number>, "h": <number>, "r": <number>, "rbi": <number>,
+      "bb": <number>, "so": <number>, "_2b": <number>, "_3b": <number>,
+      "hr": <number>, "sb": <number>,
+      "ip": <number>, "k": <number>, "wk": <number>, "er": <number>, "ha": <number>
+    }
+  ]
+}
+
+Rules:
+- Only include Diamond Divas players (our team), NOT the opponent
+- Jersey numbers appear next to names like "H Lowe #6" — extract the number after #
+- Note that positions like (3B) or (P) in parentheses are positions NOT jersey numbers
+- IP should be a decimal (e.g. 2.1 for 2 innings and 1 out)
+- If a stat is not shown for a player, use 0
+- Return 0 for all pitching stats for non-pitchers`;
+
+    // Try Edge Function first
+    let response, data;
+    try{
+      response=await fetch(`${SUPA_URL}/functions/v1/scan-boxscore`,{
+        method:'POST',
+        headers:{
+          'Content-Type':'application/json',
+          'Authorization':`Bearer ${SUPA_KEY}`
+        },
+        body:JSON.stringify({image_data:b64,media_type:mediaType})
+      });
+    }catch(netErr){
+      stopAnim();bsShowStep(1);
+      // Show a detailed troubleshooting toast
+      showScanError('Edge Function not reachable. Check steps below.');
+      return;
+    }
+
+    data=await response.json().catch(()=>({}));
+    stopAnim();
+
+    if(response.status===404){
+      bsShowStep(1);
+      showScanError('Edge Function not found. Make sure it is named exactly "scan-boxscore" in Supabase.');
+      return;
+    }
+    if(response.status===401||response.status===403){
+      bsShowStep(1);
+      showScanError('Edge Function auth error ('+response.status+'). Make sure JWT verification is disabled for this function in Supabase.');
+      return;
+    }
+    if(response.status===500&&data.error?.includes('ANTHROPIC_API_KEY')){
+      bsShowStep(1);
+      showScanError('ANTHROPIC_API_KEY secret not set in Supabase Edge Function secrets.');
+      return;
+    }
+    if(!response.ok||data.error){
+      bsShowStep(1);
+      showScanError((data.error||'HTTP '+response.status));
+      return;
+    }
+
+    const result=data.result;
+    if(!result||!result.players)throw new Error('AI returned no player data');
+    setTimeout(()=>bsShowResults(result),400);
+
+  }catch(err){
+    stopAnim();
+    console.error('AI scan error:',err);
+    bsShowStep(1);
+    showScanError(err.message);
+  }
+}
+
+function showScanError(msg){
+  // Show error inline in the modal so it's easy to read
+  let errDiv=document.getElementById('bsScanErrorBox');
+  if(!errDiv){
+    errDiv=document.createElement('div');
+    errDiv.id='bsScanErrorBox';
+    errDiv.style.cssText='margin-top:.75rem;padding:.75rem 1rem;background:rgba(248,113,113,.1);border:1.5px solid rgba(248,113,113,.3);border-radius:10px;font-size:.82rem;color:var(--red);line-height:1.6;';
+    document.getElementById('bsStep1').appendChild(errDiv);
+  }
+  errDiv.style.display='block';
+  errDiv.innerHTML=`<strong>❌ Scan failed:</strong> ${msg}<br><br>
+    <strong style="color:var(--white);">Troubleshooting checklist:</strong>
+    <ol style="padding-left:1.2rem;margin-top:.4rem;color:var(--muted);">
+      <li>Supabase → Edge Functions → function is named exactly <strong style="color:var(--white);">scan-boxscore</strong></li>
+      <li>Function → Settings → <strong style="color:var(--white);">JWT verification is OFF</strong> (toggled off)</li>
+      <li>Function → Secrets → <strong style="color:var(--white);">ANTHROPIC_API_KEY</strong> is set</li>
+      <li>Function was successfully deployed (green checkmark)</li>
+    </ol>`;
+}
+
+function bsShowResults(result){
+  // Fill score/date/opponent
+  if(result.our_score!=null)document.getElementById('bsOurScore').value=result.our_score;
+  if(result.their_score!=null)document.getElementById('bsTheirScore').value=result.their_score;
+  if(result.opponent)document.getElementById('bsOpponent').value=result.opponent;
+  if(result.date)document.getElementById('bsDate').value=toDateInputVal(result.date)||'';
+
+  const players=result.players||[];
+  const statFields=['ab','h','_2b','_3b','hr','rbi','r','bb','so','sb','ip','k','er','wk','ha'];
+  const statLabels=['AB','H','2B','3B','HR','RBI','R','BB','SO','SB','IP','K','ER','W','HA'];
+  const warnings=[];
+  const matched=[];
+
+  players.forEach(row=>{
+    // Match by jersey number first, then by name
+    let p=null;
+    if(row.jersey)p=PLAYERS.find(x=>x.num===row.jersey);
+    if(!p&&row.name){
+      const nl=row.name.toLowerCase();
+      p=PLAYERS.find(x=>{
+        const pn=x.name.toLowerCase();
+        const parts=nl.split(' ');
+        return pn===nl||parts.some(pt=>pt.length>1&&pn.includes(pt));
+      });
+    }
+    if(!p)warnings.push(`"${row.name||'#'+row.jersey}" not matched to roster`);
+    matched.push({...row,player:p});
+  });
+
+  // Build review table
+  document.getElementById('bsReviewHead').innerHTML=`<tr style="background:rgba(52,211,153,.08);">
+    <th style="text-align:left;padding:.4rem .6rem;font-size:.65rem;color:var(--green);text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--border);white-space:nowrap;">Player</th>
+    ${statLabels.map(l=>`<th style="padding:.4rem .3rem;font-size:.65rem;color:var(--lavender);text-transform:uppercase;border-bottom:1px solid var(--border);min-width:32px;">${l}</th>`).join('')}
+  </tr>`;
+
+  document.getElementById('bsReviewBody').innerHTML=matched.map((row,ri)=>{
+    const p=row.player;
+    const nameHtml=p
+      ?`<span style="color:var(--green);font-weight:700;">#${p.num} ${p.name}</span>${row.name&&row.name!==p.name?`<br><small style="color:var(--muted);font-size:.68rem;">"${row.name}"</small>`:''}`
+      :`<span style="color:var(--red);font-weight:600;">${row.name||'#'+row.jersey}</span><br><small style="color:var(--muted);font-size:.68rem;">Not matched</small>`;
+    const cells=statFields.map(f=>`<td style="padding:.2rem .15rem;"><input type="number" min="0" step="${f==='ip'?'0.1':'1'}" value="${row[f]||0}" id="bsr_${ri}_${f}" style="width:34px;padding:3px 2px;text-align:center;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:5px;color:var(--white);font-size:.78rem;"></td>`).join('');
+    return`<tr style="background:${p?'rgba(52,211,153,.03)':'rgba(248,113,113,.05)'};border-bottom:1px solid rgba(58,15,106,.3);">
+      <td style="padding:.4rem .6rem;white-space:nowrap;">${nameHtml}</td>${cells}
+    </tr>`;
+  }).join('');
+
+  window._bsMatched=matched;
+  window._bsStatFields=statFields;
+
+  const matchCount=matched.filter(r=>r.player).length;
+  document.getElementById('bsScanSuccessMsg').textContent=`Found ${players.length} players, ${matchCount} matched to roster. Review and edit below.`;
+  const wb=document.getElementById('bsWarningBox');
+  if(warnings.length){
+    wb.style.display='block';
+    wb.innerHTML='<strong>⚠ Not matched:</strong> '+warnings.join(', ');
+  } else {
+    wb.style.display='none';
+  }
+  bsShowStep(3);
+}
+
+async function saveBsWithStats(){
+  const rows=window._bsMatched||[];
+  const sf=window._bsStatFields||[];
+  const ourScore=+document.getElementById('bsOurScore').value;
+  const theirScore=+document.getElementById('bsTheirScore').value;
+  const opponent=document.getElementById('bsOpponent').value.trim()||'Opponent';
+  const rawDate=document.getElementById('bsDate').value;
+  const date=rawDate?formatDateDisplay(rawDate):new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  const gameId=document.getElementById('bsGameId').value;
+
+  // Build stats object
+  const stats={};
+  rows.forEach((row,ri)=>{
+    if(!row.player)return;
+    stats[row.player.num]={pos:''};
+    sf.forEach(f=>{
+      const el=document.getElementById(`bsr_${ri}_${f}`);
+      stats[row.player.num][f]=el?(+el.value||0):(row[f]||0);
+    });
+  });
+
+  setSyncing('Saving…');
+  try{
+    let savedGameId=gameId;
+    if(gameId){
+      // Update existing game
+      await db.from('games').update({
+        date,opponent,our_score:ourScore,their_score:theirScore,
+        stats:JSON.stringify(stats),has_boxscore:true
+      }).eq('id',gameId);
+    } else {
+      // Insert new game
+      const res=await db.from('games').insert({
+        date,opponent,our_score:ourScore,their_score:theirScore,
+        stats:JSON.stringify(stats),gc_import:false,has_boxscore:true,notes:'AI box score import'
+      }).select();
+      if(res.error)throw res.error;
+      savedGameId=res.data?.[0]?.id;
+    }
+    // Save box score image
+    if(savedGameId&&_bsData){
+      await setSetting(`boxscore_${savedGameId}`,_bsData);
+      settings[`boxscore_${savedGameId}`]=_bsData;
+    }
+    await loadAllData();
+    closeModal('boxScoreUploadModal');
+    renderAll();
+    renderSchedulePage();
+    toast(`✅ Game saved with stats for ${Object.keys(stats).length} players!`);
+  }catch(e){
+    setSyncError('Save failed');
+    toast('❌ Save failed: '+e.message,true);
+  }
+}
+// Quick score box score preview
+let _qsBoxScoreData=null;
+function previewQsBoxScore(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    _qsBoxScoreData=ev.target.result;
+    document.getElementById('qsBoxScoreImg').src=_qsBoxScoreData;
+    document.getElementById('qsBoxScorePreview').style.display='block';
+    document.getElementById('qsBoxScorePrompt').style.display='none';
+    document.getElementById('qsBoxScoreArea').style.borderColor='var(--green)';
+  };
+  reader.readAsDataURL(file);
+}
+// ══════════════════════════════════════════════════════
+// QUICK SCORE
+// ══════════════════════════════════════════════════════
+function openQuickScoreModal(schedId){
+  const g=schedule.find(s=>s.id===schedId);if(!g)return;
+  document.getElementById('qsOurs').value=0;
+  document.getElementById('qsTheirs').value=0;
+  document.getElementById('qsOppLabel').textContent=g.opponent||'Opponent';
+  document.getElementById('qsLoc').value=g.location||'';
+  document.getElementById('qsNotes').value='';
+  document.getElementById('qsSchedId').value=schedId;
+  _qsBoxScoreData=null;
+  document.getElementById('qsBoxScoreImg').src='';
+  document.getElementById('qsBoxScorePreview').style.display='none';
+  document.getElementById('qsBoxScorePrompt').style.display='block';
+  document.getElementById('qsBoxScoreInput').value='';
+  document.getElementById('qsBoxScoreArea').style.borderColor='var(--border)';
+  openModal('quickScoreModal');
+}
+async function saveQuickScore(){
+  const schedId=parseInt(document.getElementById('qsSchedId').value);
+  const g=schedule.find(s=>s.id===schedId);if(!g)return;
+  const ours=+document.getElementById('qsOurs').value;
+  const theirs=+document.getElementById('qsTheirs').value;
+  const loc=document.getElementById('qsLoc').value.trim()||g.location||'';
+  const notes=document.getElementById('qsNotes').value.trim();
+  setSyncing('Saving…');
+  try{
+    const res=await db.from('games').insert({
+      date:g.date, opponent:g.opponent||'Opponent',
+      our_score:ours, their_score:theirs,
+      location:loc, notes:notes,
+      stats:{}, gc_import:false,
+      has_boxscore:!!_qsBoxScoreData
+    }).select();
+    if(res.error)throw res.error;
+    // Save box score if provided
+    if(_qsBoxScoreData&&res.data&&res.data[0]){
+      const newId=res.data[0].id;
+      await setSetting(`boxscore_${newId}`,_qsBoxScoreData);
+      settings[`boxscore_${newId}`]=_qsBoxScoreData;
+    }
+    // Remove from schedule
+    await db.from('schedule').delete().eq('id',schedId);
+    await loadAllData();
+    closeModal('quickScoreModal');
+    renderAll();
+    renderSchedulePage();
+    toast(`${ours>theirs?'🏆 WIN':'Game'} saved! ${ours}–${theirs} vs ${g.opponent}`);
+  }catch(e){
+    setSyncError('Save failed');
+    toast('❌ Save failed: '+e.message,true);
+  }
+}
+async function removeSchedule(id){await dbDelete('schedule',id);schedule=schedule.filter(s=>s.id!==id);renderSchedulePage();}
+// ══════════════════════════════════════════════════════
+// STANDINGS MODAL
+// ══════════════════════════════════════════════════════
+function openStandingsModal(){
+['stTeam'].forEach(id=>document.getElementById(id).value='');
+['stW','stL','stT','stRS','stRA'].forEach(id=>document.getElementById(id).value=0);
+openModal('standingsModalOverlay');
+}
+async function saveStandings(){
+const name=document.getElementById('stTeam').value.trim();
+if(!name){toast('Please enter a team name.',true);return;}
+await dbSet('standings',{name,wins:+document.getElementById('stW').value,losses:+document.getElementById('stL').value,ties:+document.getElementById('stT').value,runs_scored:+document.getElementById('stRS').value,runs_against:+document.getElementById('stRA').value},'name');
+await loadAllData();
+closeModal('standingsModalOverlay');
+renderStandingsPage();
+toast('Standings updated! 🏆');
+}
+// ══════════════════════════════════════════════════════
+// MOTTO MODAL
+// ══════════════════════════════════════════════════════
+function openMottoModal(){document.getElementById('mottoInput').value=(settings['motto']||'').replace(/['"]/g,'');openModal('mottoModalOverlay');}
+async function saveMotto(){
+const m=`"${document.getElementById('mottoInput').value.trim()}"`;
+await setSetting('motto',m);
+settings['motto']=m;
+document.getElementById('heroMotto').textContent=m;
+closeModal('mottoModalOverlay');
+toast('Motto updated! ✨');
+}
+// ══════════════════════════════════════════════════════
+// COACH MODAL
+// ══════════════════════════════════════════════════════
+function openCoachModal(){['cName','cRole','cBio','cEmoji'].forEach(id=>document.getElementById(id).value='');openModal('coachModalOverlay');}
+async function saveCoach(){
+const name=document.getElementById('cName').value.trim();
+if(!name){toast('Please enter a name.',true);return;}
+await dbSet('coaches',{name,role:document.getElementById('cRole').value.trim()||'Coach',bio:document.getElementById('cBio').value.trim(),emoji:document.getElementById('cEmoji').value.trim()||'⚾',is_admin:false});
+await loadAllData();
+closeModal('coachModalOverlay');
+renderCoaches();
+toast('Coach added! 👤');
+}
+// ══════════════════════════════════════════════════════
+// SPONSOR MODAL
+// ══════════════════════════════════════════════════════
+let _spLogoData=null;
+function previewSponsorLogo(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    _spLogoData=ev.target.result;
+    document.getElementById('spLogoPreview').src=_spLogoData;
+    document.getElementById('spLogoPreview').style.display='block';
+    document.getElementById('spLogoPrompt').style.display='none';
+    document.getElementById('spLogoArea').style.borderColor='var(--green)';
+  };
+  reader.readAsDataURL(file);
+}
+function openSponsorModal(){
+  ['spName','spTag','spUrl'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('spLevel').value='gold';
+  _spLogoData=null;
+  document.getElementById('spLogoPreview').style.display='none';
+  document.getElementById('spLogoPreview').src='';
+  document.getElementById('spLogoPrompt').style.display='block';
+  document.getElementById('spLogoInput').value='';
+  document.getElementById('spLogoArea').style.borderColor='var(--border)';
+  document.getElementById('spLogoArea').onclick=()=>document.getElementById('spLogoInput').click();
+  // Reset save button
+  const modal=document.getElementById('sponsorModalOverlay');
+  modal.querySelector('.btn-sm.pink').onclick=saveSponsor;
+  modal.querySelector('h2').textContent='🏷 Add Sponsor';
+  delete modal._editId;
+  openModal('sponsorModalOverlay');
+}
+async function saveSponsor(){
+  const name=document.getElementById('spName').value.trim();
+  if(!name){toast('Please enter a business name.',true);return;}
+  let url=document.getElementById('spUrl').value.trim();
+  if(url&&!url.startsWith('http'))url='https://'+url;
+  const data={
+    name,
+    level:document.getElementById('spLevel').value,
+    tagline:document.getElementById('spTag').value.trim(),
+    website_url:url,
+  };
+  // Include logo if uploaded
+  if(_spLogoData)data.logo_src=_spLogoData;
+  await dbSet('sponsors',data);
+  await loadAllData();
+  closeModal('sponsorModalOverlay');
+  renderSponsors();
+  toast('Sponsor added! 🏷');
+}
+function openEditSponsorModal(id){
+  const s=sponsors.find(x=>x.id===id);if(!s)return;
+  document.getElementById('spName').value=s.name||'';
+  document.getElementById('spLevel').value=s.level||'gold';
+  document.getElementById('spTag').value=s.tagline||'';
+  document.getElementById('spUrl').value=s.website_url||'';
+  _spLogoData=null;
+  const existingLogo=s.logo_src||settings[`sponsor_logo_${id}`]||'';
+  if(existingLogo){
+    document.getElementById('spLogoPreview').src=existingLogo;
+    document.getElementById('spLogoPreview').style.display='block';
+    document.getElementById('spLogoPrompt').style.display='none';
+    document.getElementById('spLogoArea').style.borderColor='var(--green)';
+  } else {
+    document.getElementById('spLogoPreview').style.display='none';
+    document.getElementById('spLogoPreview').src='';
+    document.getElementById('spLogoPrompt').style.display='block';
+    document.getElementById('spLogoArea').style.borderColor='var(--border)';
+  }
+  document.getElementById('spLogoInput').value='';
+  const modal=document.getElementById('sponsorModalOverlay');
+  modal.querySelector('h2').textContent='✏️ Edit Sponsor';
+  modal.querySelector('.btn-sm.pink').onclick=()=>saveEditSponsor(id);
+  openModal('sponsorModalOverlay');
+}
+async function saveEditSponsor(id){
+  const name=document.getElementById('spName').value.trim();
+  if(!name){toast('Please enter a business name.',true);return;}
+  let url=document.getElementById('spUrl').value.trim();
+  if(url&&!url.startsWith('http'))url='https://'+url;
+  const updates={
+    name,
+    level:document.getElementById('spLevel').value,
+    tagline:document.getElementById('spTag').value.trim(),
+    website_url:url,
+  };
+  if(_spLogoData)updates.logo_src=_spLogoData;
+  setSyncing('Saving…');
+  try{
+    const res=await db.from('sponsors').update(updates).eq('id',id);
+    if(res.error)throw res.error;
+    await loadAllData();
+    setSynced();
+    closeModal('sponsorModalOverlay');
+    renderSponsors();
+    toast('Sponsor updated! ✓');
+  }catch(e){setSyncError('Save failed');toast('❌ '+e.message,true);}
+}
+// ══════════════════════════════════════════════════════
+// PASSWORD MODAL
+// ══════════════════════════════════════════════════════
+function openPasswordModal(){
+document.getElementById('pwTeam').value=settings['team_password']||'divas2026';
+renderAdminAccts();
+openModal('pwModalOverlay');
+}
+function renderAdminAccts(){
+document.getElementById('adminAccountsList').innerHTML=adminAccts.map((a,i)=>`
+<div style="display:flex;align-items:center;gap:.75rem;padding:.5rem 0;border-bottom:1px solid var(--border);">
+<span style="font-size:.65rem;font-weight:800;background:rgba(245,200,66,.15);border:1px solid rgba(245,200,66,.3);color:var(--gold);padding:2px 8px;border-radius:100px;">ADMIN</span>
+<span style="font-weight:600;">${a.username}</span>
+<span style="color:var(--muted);font-size:.82rem;">${a.password}</span>
+${i>0?`<button class="btn-sm" onclick="deleteAdmin(${a.id})" style="margin-left:auto;font-size:.75rem;">✕</button>`:''}
+</div>`).join('');
+}
+function addAdminAccount(){
+const u=document.getElementById('newAdminUser').value.trim();
+const p=document.getElementById('newAdminPw').value.trim();
+if(!u||!p){toast('Enter both username and password.',true);return;}
+adminAccts.push({id:'temp_'+Date.now(),username:u,password:p,_new:true});
+renderAdminAccts();
+document.getElementById('newAdminUser').value='';document.getElementById('newAdminPw').value='';
+}
+async function deleteAdmin(id){
+if(String(id).startsWith('temp_')){adminAccts=adminAccts.filter(a=>a.id!==id);renderAdminAccts();return;}
+await dbDelete('admin_accounts',id);adminAccts=adminAccts.filter(a=>a.id!==id);renderAdminAccts();
+}
+async function savePasswords(){
+const teamPw=document.getElementById('pwTeam').value.trim();
+await setSetting('team_password',teamPw);
+settings['team_password']=teamPw;
+for(const a of adminAccts.filter(x=>x._new)){
+await dbSet('admin_accounts',{username:a.username,password:a.password});
+}
+await loadAllData();
+closeModal('pwModalOverlay');
+toast('Passwords saved! 🔑');
+}
+// ══════════════════════════════════════════════════════
+// GAMECHANGER IMPORT
+// ══════════════════════════════════════════════════════
+let gcParsedData=null;
+function openGCImportModal(){
+gcParsedData=null;gcGoStep(1);
+['gcDate','gcOpp'].forEach(id=>document.getElementById(id).value='');
+['gcOurs','gcTheirs'].forEach(id=>document.getElementById(id).value=0);
+document.getElementById('gcFileStatus').style.display='none';
+document.getElementById('gcCsvInput').value='';
+document.getElementById('gcProcessBtn').disabled=true;
+document.getElementById('gcDropZone').classList.remove('over');
+openModal('gcImportOverlay');
+}
+function gcGoStep(n){
+[1,2,3].forEach(i=>{
+document.getElementById('gcStep'+i).style.display=i===n?'':'none';
+const tab=document.getElementById('gcTab'+i);
+tab.className='gc-step-tab'+(i===n?' active':i<n?' done':'');
+});
+}
+function gcDragOver(e){e.preventDefault();document.getElementById('gcDropZone').classList.add('over');}
+function gcDrop(e){e.preventDefault();document.getElementById('gcDropZone').classList.remove('over');const f=e.dataTransfer.files[0];if(f)gcLoadFile(f);}
+function gcFileSelected(e){const f=e.target.files[0];if(f)gcLoadFile(f);}
+function gcLoadFile(file){
+document.getElementById('gcFileStatus').style.display='block';
+document.getElementById('gcFileStatus').textContent=`✓ Loaded: ${file.name}`;
+document.getElementById('gcProcessBtn').disabled=false;
+const r=new FileReader();r.onload=e=>{gcParsedData=e.target.result;};r.readAsText(file);
+}
+// ── Robust CSV line parser (handles quoted fields with commas) ──
+function parseCSVLine(line){
+  const result=[];let cur='',inQ=false;
+  for(let i=0;i<line.length;i++){
+    const c=line[i];
+    if(c==='"'){if(inQ&&line[i+1]==='"'){cur+='"';i++;}else inQ=!inQ;}
+    else if(c===','&&!inQ){result.push(cur.trim());cur='';}
+    else cur+=c;
+  }
+  result.push(cur.trim());
+  return result;
+}
+
+function gcProcessCSV(){
+if(!gcParsedData){toast('No file loaded.',true);return;}
+try{
+  const lines=gcParsedData.trim().split(/\r?\n/).filter(l=>l.trim());
+  if(lines.length<3){toast('CSV appears empty or invalid.',true);return;}
+
+  // GC exports row 1 = section labels (Batting/Pitching/Fielding), row 2 = real headers
+  // Detect which row is the real header by looking for "Number","Last","First"
+  let headerRowIdx=0;
+  for(let i=0;i<Math.min(5,lines.length);i++){
+    const row=parseCSVLine(lines[i]).map(v=>v.replace(/^"|"$/g,'').toLowerCase());
+    if(row.includes('last')&&row.includes('first')&&row.includes('ab')){headerRowIdx=i;break;}
+  }
+  const headers=parseCSVLine(lines[headerRowIdx]).map(v=>v.replace(/^"|"$/g,'').trim());
+
+  // Map column names to indices — using the exact GC column names we verified
+  const col=name=>{
+    // For duplicate column names, use the FIRST occurrence (batting section)
+    return headers.indexOf(name);
+  };
+  const colLast=col('Last'), colFirst=col('First'), colNum=col('Number');
+  // Batting (first occurrences)
+  const colAB=col('AB'), colH=col('H'), col1B=col('1B'), col2B=col('2B'),
+        col3B=col('3B'), colHR=col('HR'), colRBI=col('RBI'), colR=col('R'),
+        colBB=col('BB'), colSO=col('SO'), colSB=col('SB');
+  // Pitching — find IP first, then SO/BB/ER/H after it
+  const colIP=col('IP');
+  // Pitching stats come after IP — use known GC column order: IP,GP,GS,BF,#P,W,L,SV,SVO,BS,SV%,H,R,ER,BB,SO
+  const colPH=colIP+11, colPR=colIP+12, colPER=colIP+13, colPBB=colIP+14, colPSO=colIP+15;
+  // Fielding — find TC, A, PO, E
+  const colTC=headers.indexOf('TC'), colA=headers.lastIndexOf('A'), 
+        colPO=headers.lastIndexOf('PO'), colE=headers.lastIndexOf('E');
+
+  const imported=[],warnings=[];
+  for(let i=headerRowIdx+1;i<lines.length;i++){
+    const vals=parseCSVLine(lines[i]).map(v=>v.replace(/^"|"$/g,'').trim());
+    if(!vals[colFirst]&&!vals[colLast])continue; // skip blank/totals/glossary rows
+    if(vals[colFirst].toLowerCase()==='glossary'||vals[colFirst].toLowerCase()==='totals')continue;
+    if(!vals[colNum]||isNaN(parseInt(vals[colNum])))continue; // skip non-player rows
+
+    const fname=vals[colFirst]||'';
+    const lname=vals[colLast]||'';
+    const jerseyNum=parseInt(vals[colNum]);
+    const fullName=`${fname} ${lname}`.trim();
+
+    // Match to roster — try jersey number first (most reliable), then name
+    let matched=PLAYERS.find(p=>p.num===jerseyNum);
+    if(!matched){
+      const nl=fullName.toLowerCase();
+      matched=PLAYERS.find(p=>{
+        const pn=p.name.toLowerCase();
+        return pn===nl||pn.includes(fname.toLowerCase())||fname.toLowerCase().includes(pn.split(' ')[0]);
+      });
+    }
+
+    const g=v=>parseFloat(vals[v])||0;
+    const stats={
+      ab:g(colAB), h:g(colH), '1b':g(col1B), '_2b':g(col2B), '_3b':g(col3B),
+      hr:g(colHR), rbi:g(colRBI), r:g(colR), bb:g(colBB), so:g(colSO), sb:g(colSB),
+      ip:g(colIP), k:g(colPSO), wk:g(colPBB), er:g(colPER), ha:g(colPH),
+      po:g(colPO), a:g(colA), e:g(colE), pos:'',
+    };    if(!matched)warnings.push(`#${jerseyNum} ${fullName} — not matched to roster`);
+    imported.push({gcName:fullName,jerseyNum,matched,stats});
+  }
+
+  if(!imported.filter(r=>r.matched).length&&imported.length){
+    warnings.unshift('No players matched roster. Check jersey numbers match.');
+  }
+
+  const sf=['ab','h','_2b','_3b','hr','rbi','r','bb','so','sb','ip','k','po','a','e'];
+  const sfLabels=['AB','H','2B','3B','HR','RBI','R','BB','SO','SB','IP','K','PO','A','E'];  document.getElementById('gcReviewBody').innerHTML=imported.map((row,ri)=>{
+    const cells=sf.map((f,fi)=>`<td style="padding:.35rem .2rem;text-align:center;"><input type="number" min="0" step="${f==='ip'?'0.1':'1'}" value="${row.stats[f]||0}" id="gcr_${ri}_${f}" style="width:40px;padding:2px;text-align:center;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:5px;color:var(--white);font-size:.78rem;"></td>`).join('');
+    const nameHtml=row.matched
+      ?`<span style="color:var(--green);font-weight:700;">#${row.matched.num} ${row.matched.name}</span><br><small style="color:var(--muted);font-size:.7rem;">from CSV: "${row.gcName}"</small>`
+      :`<span style="color:var(--red);font-weight:700;">#${row.jerseyNum} ${row.gcName}</span><br><small style="color:var(--muted);font-size:.7rem;">Not on roster</small>`;
+    return`<tr style="background:${row.matched?'rgba(52,211,153,.04)':'rgba(248,113,113,.04)'};border-bottom:1px solid rgba(58,15,106,.4);">
+    <td style="padding:.5rem .6rem;min-width:130px;">${nameHtml}</td>${cells}
+    <td style="padding:.35rem;text-align:center;font-size:.75rem;color:${row.matched?'var(--green)':'var(--red)'};">${row.matched?'✓':'✗'}</td>
+    </tr>`;
+  }).join('');
+
+  // Update review table headers to show new columns
+  const thead=document.getElementById('gcReviewHead');
+  if(thead)thead.innerHTML='<tr><th style="text-align:left;padding:.4rem .6rem;">Player</th>'+sfLabels.map(l=>`<th style="padding:.4rem .2rem;min-width:36px;">${l}</th>`).join('')+'<th></th></tr>';
+
+  const wEl=document.getElementById('gcImportWarnings');
+  wEl.style.display=warnings.length?'block':'none';
+  if(warnings.length)wEl.innerHTML='<strong>⚠ '+warnings.length+' issue(s):</strong><ul style="margin-top:.35rem;padding-left:1.2rem;">'+(warnings.map(w=>`<li>${w}</li>`).join(''))+'</ul>';
+  window._gcRows=imported;window._gcSF=sf;
+  gcGoStep(3);
+}catch(err){
+  console.error('GC parse error:',err);
+  toast('Parse error: '+err.message,true);
+}
+}
+
+async function gcSaveImport(){
+const rows=window._gcRows||[],sf=window._gcSF||[];
+const date=document.getElementById('gcDate').value.trim()||new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+const opp=document.getElementById('gcOpp').value.trim()||'GameChanger Import';
+const stats={};
+rows.forEach((row,ri)=>{
+  if(!row.matched)return;
+  stats[row.matched.num]={pos:''};
+  sf.forEach(f=>{
+    const el=document.getElementById(`gcr_${ri}_${f}`);
+    stats[row.matched.num][f]=el?(+el.value||0):(row.stats[f]||0);
+  });
+});
+if(!Object.keys(stats).length){toast('No matched players to save.',true);return;}
+try{
+  await dbSet('games',{
+    date,opponent:opp,
+    our_score:+document.getElementById('gcOurs').value,
+    their_score:+document.getElementById('gcTheirs').value,
+    location:'',notes:'Imported from GameChanger',stats,gc_import:true
+  });
+  await loadAllData();
+  closeModal('gcImportOverlay');
+  renderAll();
+  toast(`⚡ Imported stats for ${Object.keys(stats).length} players!`);
+}catch(e){toast('❌ Save failed: '+e.message,true);}
+}
+// ══════════════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════════════
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+function toast(msg,isErr=false){
+const t=document.getElementById('toast');
+t.textContent=msg;t.className='toast'+(isErr?' error':'');
+t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);
+}
+function renderAll(){renderHome();if(document.getElementById('page-stats').classList.contains('active'))renderStats();}
+// ══════════════════════════════════════════════════════
+// START
+// ══════════════════════════════════════════════════════
+boot();
+// Nuclear fallback: force show login after 4 seconds NO MATTER WHAT
+setTimeout(function(){
+  document.getElementById('loadingScreen').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('loginScreen').style.display='flex'; document.getElementById('loginScreen').classList.remove('hidden');
+}, 4000);
+</script>
+</body>
+</html>
